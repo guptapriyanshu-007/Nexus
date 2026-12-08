@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>NEXUS Smart Living · St Joseph's School</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Rajdhani:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--cy:#3fd0ff;--warm:#ffc857;--red:#ff5a5a;--grn:#48e0a4;--tx:#e4f6ff;--dim:#8fb2cc;--h:Orbitron,"Segoe UI",system-ui,sans-serif;--b:Rajdhani,"Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(100% 70% at 50% 25%,#0d2b52,#030812);color:var(--tx);font:500 16px var(--b)}
+#gl{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.lb{position:absolute;left:0;top:0;pointer-events:auto;font:700 9px var(--h);letter-spacing:.06em;color:var(--cy);background:rgba(4,18,36,.78);border:1px solid rgba(63,208,255,.55);border-radius:6px;padding:4px 7px;white-space:nowrap;will-change:transform;transition:opacity .2s}
+.lb.on{color:var(--warm);border-color:var(--warm)}
+.lb.off{color:#6f8aa3;border-color:rgba(111,138,163,.5)}
+.lb.hot{color:#fff;background:rgba(200,30,30,.85);border-color:var(--red)}
+.top{position:fixed;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 0 16px;pointer-events:none;z-index:2}
+h1{margin:0;font:800 16px/1.25 var(--h);letter-spacing:.12em;color:var(--cy);text-shadow:0 0 14px rgba(63,208,255,.7)}
+h1 small{display:block;margin-top:3px;font:500 10.5px var(--b);letter-spacing:.1em;white-space:nowrap;color:var(--dim);text-shadow:none}
+.views{position:fixed;left:0;right:0;padding:0 12px;top:calc(env(safe-area-inset-top,0px) + 54px);display:flex;flex-wrap:nowrap;gap:6px;z-index:3;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.views::-webkit-scrollbar{display:none}.views button{flex:none}
+.views button{font:700 9.5px var(--h);letter-spacing:.04em;color:var(--cy);background:rgba(6,24,46,.82);border:1px solid rgba(63,208,255,.45);border-radius:8px;padding:7px 9px}
+.views button.act{background:var(--cy);color:#04263d}
+
+.card{position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);max-height:38dvh;overflow-y:auto;overscroll-behavior:contain;z-index:6;background:rgba(5,20,40,.94);border:1px solid rgba(63,208,255,.55);border-radius:14px;padding:12px 14px;display:none;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.card.show{display:block}
+@media(min-width:820px){.card{left:auto;right:18px;bottom:auto;top:calc(env(safe-area-inset-top,0px) + 100px);width:360px;max-height:calc(100dvh - var(--pb,0px) - 130px)}.panel{left:0;right:0;margin:0 auto;max-width:780px}}
+.zoom{position:fixed;right:12px;top:calc(env(safe-area-inset-top,0px) + 100px);display:flex;flex-direction:column;gap:8px;z-index:3}.zoom button{width:42px;height:42px;border-radius:12px;border:1px solid rgba(63,208,255,.5);background:rgba(6,24,46,.85);color:var(--cy);font:700 20px var(--h);padding:0}
+.why{padding:14px;margin-bottom:12px;border:1px solid rgba(63,208,255,.22);border-radius:14px;background:rgba(14,38,66,.5)}.why ul{margin:6px 0 0;padding-left:18px}.why li{margin:6px 0;font-size:15px;line-height:1.4;color:var(--tx)}.why li b{color:var(--warm);font-weight:700}.why h5{margin:10px 0 2px;font:800 12px var(--h);letter-spacing:.06em;color:var(--warm)}.why p{margin:3px 0;font-size:14.5px;line-height:1.4;color:var(--tx)}.why p i{font-style:normal;color:var(--cy);font-weight:700}
+.card h4{margin:0 24px 4px 0;font:800 12px var(--h);letter-spacing:.1em;color:var(--cy)}
+.card p{margin:4px 0 0;font-size:14px;line-height:1.35;color:var(--tx)}
+.card .cs{font:700 11px var(--h);color:var(--warm)}
+.card .x{position:absolute;right:6px;top:4px;background:none;border:0;color:var(--dim);font-size:22px;line-height:1;padding:6px 8px}
+.card .cb{margin-top:10px;display:flex;gap:8px}
+.card .cb button{font:700 10px var(--h);border-radius:8px;border:1px solid var(--warm);color:var(--warm);background:none;padding:8px 12px}
+.card .cb button.p{background:var(--warm);color:#2a1d00}
+
+.panel{position:fixed;left:0;right:0;bottom:0;height:40vh;height:40dvh;display:flex;flex-direction:column;background:linear-gradient(rgba(4,12,26,.82),rgba(4,12,26,.985) 28%);border-top:1px solid rgba(63,208,255,.4);border-radius:22px 22px 0 0;transition:height .28s ease,transform .32s ease;overscroll-behavior:contain;z-index:5;}
+.panel.big{height:78vh;height:78dvh}body.hidepanel .panel{transform:translateY(112%)}.panel.full{height:100vh;height:100dvh;border-radius:0;padding-top:env(safe-area-inset-top,0px)}.fsb{position:absolute;right:8px;top:0;min-width:44px;height:28px;background:none;border:0;color:var(--cy);font:700 12px var(--h);letter-spacing:.06em;padding:0 8px;z-index:2}.panel.full .fsb{top:env(safe-area-inset-top,0px);height:34px;border:1px solid rgba(63,208,255,.55);border-radius:10px;background:rgba(6,24,46,.9);margin-top:4px}body.touring .views,body.touring .zoom{display:none}#tstop{display:none;position:fixed;right:12px;top:calc(env(safe-area-inset-top,0px) + 54px);z-index:8;font:800 12px var(--h);letter-spacing:.1em;color:#2a0000;background:var(--red);border:0;border-radius:12px;padding:11px 18px;box-shadow:0 0 18px rgba(255,90,90,.6)}body.touring #tstop{display:block}body.touring .card .cb,body.touring .card .x{display:none}body.touring .lb{pointer-events:none!important}button{touch-action:manipulation}
+.grab{flex:none;display:block;width:120px;height:26px;margin:0 auto;background:none;border:0;padding:0;position:relative}
+.grab:after{content:"";position:absolute;left:30px;right:30px;top:11px;height:4px;border-radius:4px;background:rgba(63,208,255,.6)}
+.ph{flex:none;display:flex;align-items:center;gap:12px;padding:0 16px 6px;overflow:hidden;max-height:70px;transition:max-height .2s,opacity .2s,padding .2s}
+.panel.compact .ph{max-height:0;opacity:0;padding-top:0;padding-bottom:0}
+#mic{flex:none;width:46px;height:46px;border-radius:50%;border:2px solid var(--cy);background:radial-gradient(circle,#0f3a5e,#06121f);color:var(--cy);display:grid;place-items:center;box-shadow:0 0 18px rgba(63,208,255,.5);padding:0}
+#mic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+#mic.live{animation:pl .9s infinite alternate;background:#1c6a9c;border-color:var(--grn);color:var(--grn)}
+@keyframes pl{to{box-shadow:0 0 34px rgba(63,208,255,1)}}
+.mt{min-width:0;flex:1}
+#msg{font-size:14.5px;line-height:1.3;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#heard{font-size:12px;color:var(--dim);min-height:15px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tabs{flex:none;display:flex;gap:8px;padding:0 16px 6px}
+.tabs button{flex:1;font:700 10px var(--h);letter-spacing:.03em;color:var(--dim);background:none;border:1px solid rgba(63,208,255,.3);border-radius:10px;padding:8px 4px}
+.tabs button.act{color:#04263d;background:var(--cy);border-color:var(--cy)}
+.pg{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;padding:2px 16px 60px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scrollbar-width:auto;scrollbar-color:#3fd0ff rgba(63,208,255,.15);display:none}.pg::-webkit-scrollbar{width:9px}.pg::-webkit-scrollbar-thumb{background:#3fd0ff;border-radius:8px}.pg::-webkit-scrollbar-track{background:rgba(63,208,255,.12)}
+.pg.show{display:block}
+.grp{font:800 12px var(--h);color:var(--cy);letter-spacing:.14em;margin:20px 0 10px;padding-top:2px}
+.grp:first-child{margin-top:6px}
+.row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:14px;margin-bottom:12px;border:1px solid rgba(63,208,255,.22);border-radius:14px;background:rgba(14,38,66,.5)}
+.row.on{border-color:rgba(255,200,87,.65)}
+.rt{flex:1;min-width:0}
+.rt b{display:block;font-weight:700;font-size:17px;line-height:1.2}
+.st{display:block;margin-top:3px;font:700 11px var(--h);letter-spacing:.04em;color:var(--cy)}
+.row.on .st{color:var(--warm)}
+.st.al{color:var(--red)}
+.ds{margin:7px 0 0;font-size:13.5px;line-height:1.38;color:var(--dim)}
+.ctl{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.sw{position:relative;width:76px;height:34px;border-radius:999px;border:1px solid rgba(63,208,255,.4);background:rgba(63,208,255,.08);color:var(--dim);font:700 12px var(--h);padding:0 10px 0 36px;text-align:center}
+.sw i{position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:var(--dim);transition:.2s}
+.sw[aria-checked=true]{background:rgba(255,200,87,.18);border-color:var(--warm);color:var(--warm);padding:0 36px 0 10px}
+.sw[aria-checked=true] i{left:45px;background:var(--warm);box-shadow:0 0 10px var(--warm)}
+.tst{font:700 10px var(--h);color:var(--warm);background:none;border:1px solid rgba(255,200,87,.5);border-radius:8px;padding:7px 12px}
+.chip{font:800 12px var(--h);color:var(--cy);padding:8px 0}
+.chip.al{color:var(--red)}
+.bar{height:6px;border-radius:6px;background:rgba(255,255,255,.12);margin-top:9px;overflow:hidden}
+.bar u{display:block;height:100%;width:0;background:linear-gradient(90deg,#1b8ccf,var(--cy));transition:width .4s}
+#chat{display:none;flex-direction:column;gap:10px}
+#chat.show{display:flex}
+.bub{max-width:86%;padding:10px 13px;border-radius:14px;font-size:15.5px;line-height:1.38;word-wrap:break-word}
+.bub.u{align-self:flex-end;background:rgba(63,208,255,.2);border:1px solid rgba(63,208,255,.4)}
+.bub.n{align-self:flex-start;background:rgba(14,38,66,.8);border:1px solid rgba(255,200,87,.35)}
+.bub small{display:block;font:700 9px var(--h);letter-spacing:.1em;color:var(--warm);margin-bottom:3px}
+.empty{color:var(--dim);font-size:15px;line-height:1.4;padding:10px 2px}
+.ex{display:block;width:100%;text-align:left;background:rgba(14,38,66,.5);border:1px solid rgba(63,208,255,.22);border-radius:12px;color:var(--tx);padding:13px 14px;margin-bottom:10px;font:600 16px var(--b)}
+.exn{color:var(--dim);font-size:14px;line-height:1.4;margin:0 0 6px}
+.ask{flex:none;display:flex;gap:10px;padding:7px 16px calc(env(safe-area-inset-bottom,0px) + 9px);border-top:1px solid rgba(63,208,255,.18);background:rgba(4,12,26,.98)}
+.ask input{flex:1;min-width:0;background:rgba(14,38,66,.6);border:1px solid rgba(63,208,255,.35);border-radius:12px;color:var(--tx);font:500 16px var(--b);padding:9px 13px;outline:none}
+.ask button{font:700 12px var(--h);color:#04263d;background:var(--cy);border:0;border-radius:12px;padding:0 16px}
+
+#splash{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;background:radial-gradient(90% 60% at 50% 35%,#0a2748,#030810)}
+#splash h2{margin:0;font:800 38px var(--h);letter-spacing:.3em;color:var(--cy);text-shadow:0 0 18px rgba(63,208,255,.8)}
+#splash p{margin:0;color:var(--dim);font-size:17px;line-height:1.3}
+#splash b{color:var(--tx);font-weight:600}
+#go{margin-top:14px;font:700 15px var(--h);letter-spacing:.2em;color:#04263d;background:var(--cy);border:0;border-radius:12px;padding:14px 26px;box-shadow:0 0 22px rgba(63,208,255,.6)}
+#kmodal{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(2,8,18,.85)}
+#kmodal.open{display:flex}
+.kbox{width:100%;max-width:420px;background:#071a31;border:1px solid rgba(63,208,255,.5);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.kbox h3{margin:0;font:800 14px var(--h);letter-spacing:.15em;color:var(--cy)}
+.kbox p{margin:0;font-size:15px;line-height:1.4;color:var(--dim)}
+.kbox input{width:100%;background:rgba(14,38,66,.7);border:1px solid rgba(63,208,255,.4);border-radius:10px;color:var(--tx);font:500 16px var(--b);padding:12px;outline:none}
+.kbtns{display:flex;gap:10px}
+.kbtns button{flex:1;font:700 11px var(--h);color:var(--cy);background:none;border:1px solid rgba(63,208,255,.45);border-radius:10px;padding:12px 6px}
+.kbtns button.pri{color:#04263d;background:var(--cy);border-color:var(--cy)}
+#kstat{min-height:20px;font-size:15px;line-height:1.35;color:var(--tx)}
+#fail{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;text-align:center;padding:30px;background:#030812;color:var(--tx);font-size:18px;line-height:1.5}
+:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+.card .ex{margin:8px 0 0;padding-top:7px;border-top:1px dashed rgba(63,208,255,.4);font-size:13px;line-height:1.38;color:var(--dim);white-space:pre-line}
+.card .ex:empty{display:none}body.touring .card .ex{display:none}
+#scn{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 96px);z-index:5;width:max-content;max-width:90vw;text-align:center;background:rgba(5,20,40,.92);border:1px solid var(--warm);border-radius:14px;padding:8px 16px;opacity:0;pointer-events:none;transition:opacity .35s;box-shadow:0 0 22px rgba(255,200,87,.35)}
+#scn.show{opacity:1}#scn b{display:block;font:800 11px var(--h);letter-spacing:.14em;color:var(--warm)}#scn span{display:block;margin-top:3px;font:600 14.5px/1.3 var(--b);color:var(--tx)}
+#sday.act{background:var(--warm);color:#2a1d00;border-color:var(--warm)}
+.fwrap{position:fixed;right:12px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:7}
+#fbtn{font:800 9.5px var(--h);letter-spacing:.08em;color:#2a1d00;background:var(--warm);border:0;border-radius:10px;padding:9px 11px;box-shadow:0 0 14px rgba(255,200,87,.45)}
+.fm{display:none;position:absolute;right:0;top:40px;width:200px;flex-direction:column;gap:6px;padding:10px;background:rgba(5,20,40,.97);border:1px solid rgba(63,208,255,.55);border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.55)}
+.fm.open{display:flex}.fm h5{margin:4px 0 0;font:700 9px var(--h);letter-spacing:.16em;color:var(--dim)}
+.fm button{font:700 10.5px var(--h);letter-spacing:.06em;text-align:left;color:var(--cy);background:rgba(6,24,46,.9);border:1px solid rgba(63,208,255,.4);border-radius:9px;padding:11px 12px}
+.fm button.act{background:var(--cy);color:#04263d}#storm.act{background:#9fb4ff;color:#0a1236;border-color:#9fb4ff}
+body.touring .fwrap{display:none}
+#flash{position:fixed;inset:0;z-index:4;background:rgba(200,225,255,.9);opacity:0;pointer-events:none}
+@media(max-width:420px){h1{font-size:14px}}
+.lrail{position:fixed;left:12px;top:calc(env(safe-area-inset-top,0px) + 100px);display:flex;flex-direction:column;gap:8px;z-index:7}
+.fab{width:46px;height:46px;border-radius:14px;border:1px solid rgba(63,208,255,.55);background:rgba(6,24,46,.88);color:var(--cy);font:800 17px/1 var(--h);padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.fab small{font:700 6.5px var(--h);letter-spacing:.08em;margin-top:2px}#fbtn{background:var(--warm);color:#2a1d00;border-color:var(--warm)}
+.fm{display:flex;position:absolute;left:56px;top:0;width:200px;max-height:calc(100dvh - 240px);overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:10px;background:rgba(5,20,40,.97);border:1px solid rgba(63,208,255,.55);border-radius:14px;visibility:hidden;opacity:0;transform:translateX(-8px);pointer-events:none;transition:opacity .15s,transform .15s,visibility 0s .15s;overscroll-behavior:contain}
+.fm.open{visibility:visible;opacity:1;transform:none;pointer-events:auto;transition:opacity .15s,transform .15s}
+body.touring .lrail{display:none}
+.panel.mini{height:calc(env(safe-area-inset-bottom,0px) + 98px)}.panel.mini .tabs,.panel.mini .pg,.panel.mini .ask,.panel.mini .fsb{display:none}
+.panel{will-change:height;transition:height .3s cubic-bezier(.2,.8,.2,1),transform .32s ease}.grab,.ph,.tabs{touch-action:none}
+.pg{scrollbar-width:thin;scrollbar-color:rgba(63,208,255,.55) transparent;scroll-behavior:smooth}.pg::-webkit-scrollbar{width:4px}.pg::-webkit-scrollbar-thumb{background:rgba(63,208,255,.55);border-radius:4px}.pg::-webkit-scrollbar-track{background:transparent}
+.grp{position:sticky;top:-2px;z-index:2;background:linear-gradient(rgba(4,12,26,.99) 75%,rgba(4,12,26,0));padding:8px 0 10px;margin:10px 0 2px}
+body.imm .top,body.imm .views,body.imm .lrail{display:none}
+#immx{display:none;position:fixed;right:12px;top:calc(env(safe-area-inset-top,0px) + 12px);z-index:8;font:800 10px var(--h);letter-spacing:.1em;color:#04263d;background:var(--cy);border:0;border-radius:12px;padding:10px 14px}body.imm #immx{display:block}
+#immic{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 22px);z-index:8;width:58px;height:58px;border-radius:50%;border:2px solid var(--cy);background:radial-gradient(circle,#0f3a5e,#06121f);color:var(--cy);padding:0;place-items:center;box-shadow:0 0 18px rgba(63,208,255,.5)}
+body.imm #immic{display:grid}#immic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}#immic.live{border-color:var(--grn);color:var(--grn);animation:pl .9s infinite alternate}
+#immc{display:none;position:fixed;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 92px);z-index:8;text-align:center;font:600 14.5px/1.3 var(--b);color:var(--tx);background:rgba(5,20,40,.85);border:1px solid rgba(63,208,255,.45);border-radius:12px;padding:8px 12px;opacity:0;transition:opacity .3s;pointer-events:none}body.imm #immc{display:block}#immc.show{opacity:1}
+#lab{position:fixed;left:68px;right:64px;max-width:380px;top:calc(env(safe-area-inset-top,0px) + 100px);z-index:4;display:none;background:rgba(5,20,40,.9);border:1px solid rgba(63,208,255,.5);border-radius:14px;padding:8px}
+#lab.open{display:block}body.touring #lab{display:none}
+#lab .lt{display:flex;justify-content:space-between;align-items:center;font:800 9px var(--h);letter-spacing:.14em;color:var(--cy);margin-bottom:6px}#lab .lt button{background:none;border:0;color:var(--dim);font-size:18px;line-height:1;padding:0 4px}
+#lab .lg{display:grid;grid-template-columns:1fr 1fr;gap:6px}#lab .lc{background:rgba(14,38,66,.6);border-radius:8px;padding:5px 6px}
+#lab .lh{display:flex;justify-content:space-between;font:700 7.5px var(--h);letter-spacing:.06em;color:var(--dim)}#lab .lh b{color:var(--tx);font-size:10px}#lab canvas{width:100%;height:34px;display:block}
+#lab .lf{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}#lab .lf span{font:700 7.5px var(--h);color:var(--warm);background:rgba(255,200,87,.1);border:1px solid rgba(255,200,87,.35);border-radius:6px;padding:3px 6px}
+/* ===== NEXUS v2: status pills, AI Center, demo, toast ===== */
+.pills{position:fixed;right:12px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:2;display:flex;flex-direction:column;gap:3px;align-items:flex-end;pointer-events:none}body.imm .pills,body.touring .pills{display:none}
+.pl{display:inline-block;font:700 8px var(--h);letter-spacing:.08em;color:var(--dim);background:rgba(4,18,36,.72);border:1px solid rgba(111,138,163,.45);border-radius:999px;padding:3px 9px 3px 7px;backdrop-filter:blur(6px);white-space:nowrap}
+.pl:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#6f8aa3;margin-right:5px}
+.pl.ok{color:var(--grn);border-color:rgba(72,224,164,.5)}.pl.ok:before{background:var(--grn);box-shadow:0 0 6px var(--grn)}
+.pl.bad{color:var(--red);border-color:rgba(255,90,90,.5)}.pl.bad:before{background:var(--red)}
+.pl.sm{color:var(--warm);border-color:rgba(255,200,87,.5)}.pl.sm:before{background:var(--warm)}
+.logo{width:34px;height:34px;flex:none}#splash .logo{width:72px;height:72px;filter:drop-shadow(0 0 14px rgba(63,208,255,.7))}
+#nic,#demo{position:fixed;inset:0;z-index:9;display:none;background:rgba(3,8,18,.93);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);overflow-y:auto;overscroll-behavior:contain;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px calc(env(safe-area-inset-bottom,0px) + 24px)}
+#demo{z-index:10}#nic.open,#demo.open{display:block}
+.nin{max-width:1100px;margin:0 auto}
+.nh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.nlg{display:flex;align-items:center;gap:10px;flex:1;min-width:220px}.nlg b{display:block;font:800 17px var(--h);letter-spacing:.22em;color:var(--cy)}.nlg small{display:block;font:700 8.5px var(--h);letter-spacing:.16em;color:var(--warm);margin-top:2px}
+.nchips{display:flex;gap:6px;flex-wrap:wrap}.nchips .pl{font-size:8.5px}
+.nx{width:40px;height:40px;border-radius:12px;border:1px solid rgba(63,208,255,.5);background:rgba(6,24,46,.85);color:var(--cy);font-size:22px;padding:0}
+.ng{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:12px}
+.nc{background:linear-gradient(145deg,rgba(20,48,82,.55),rgba(8,24,46,.55));border:1px solid rgba(63,208,255,.26);border-radius:18px;padding:14px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);min-width:0}
+.nc.wide{grid-column:1/-1}
+.nc h3{margin:0 0 10px;font:800 11px var(--h);letter-spacing:.16em;color:var(--cy)}
+.nt{margin:8px 0 0;font-size:13px;line-height:1.4;color:var(--dim)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
+.tl{background:rgba(6,24,46,.7);border:1px solid rgba(63,208,255,.25);border-radius:12px;padding:8px 9px}
+.tl small{display:block;font:700 8.5px var(--h);letter-spacing:.1em;color:var(--dim)}.tl b{display:block;margin-top:3px;font:800 16px var(--h);color:var(--tx)}.tl i{display:block;margin-top:3px;font:700 9px var(--h);font-style:normal;color:var(--grn)}
+.tl.na b{font-size:10.5px;color:var(--dim)}.tl.na i{color:var(--dim)}.tl.al{border-color:var(--red)}.tl.al i{color:var(--red)}.tl.sm i{color:var(--warm)}
+.sc{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.sc svg{width:132px;height:132px;flex:none}
+.sb,.sf{fill:none;stroke-width:9}.sb{stroke:rgba(255,255,255,.1)}.sf{stroke:var(--grn);stroke-linecap:round;stroke-dasharray:339.3;stroke-dashoffset:339.3;transform:rotate(-90deg);transform-origin:60px 60px;transition:stroke-dashoffset .9s ease,stroke .4s}
+#snum{fill:var(--tx);font:800 30px var(--h)}
+#sparts{flex:1;min-width:150px;font-size:13px;line-height:1.35}#sparts div{margin:0 0 7px}#sparts u{display:block;height:4px;border-radius:4px;background:rgba(255,255,255,.1);margin-top:3px;text-decoration:none;overflow:hidden}#sparts u i{display:block;height:100%;background:var(--cy)}#sparts .na{color:var(--dim)}
+.ar{display:flex;gap:8px}.ar input,.hf input,.hf select,.rl input[type=number],.kbox select{background:rgba(14,38,66,.7);border:1px solid rgba(63,208,255,.4);border-radius:10px;color:var(--tx);font:500 15px var(--b);padding:9px 11px;outline:none;min-width:0}.ar input{flex:1}
+.nb,.ar button,.qs button,#demob,.dbtn{font:700 10px var(--h);letter-spacing:.06em;color:var(--cy);background:rgba(6,24,46,.85);border:1px solid rgba(63,208,255,.45);border-radius:10px;padding:9px 12px}.ar button,.nb.pri,#demob,.dbtn.pri,.qs button.act{background:var(--cy);color:#04263d}
+.qs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.ans{margin-top:6px;padding:11px 12px;border-radius:12px;border:1px solid rgba(255,200,87,.35);background:rgba(8,22,42,.8);font-size:15px;line-height:1.45;white-space:pre-wrap;min-height:46px}.ans em{display:block;margin-top:8px;font:700 9px var(--h);font-style:normal;letter-spacing:.08em;color:var(--warm)}
+#nch{width:100%;height:140px;display:block;background:rgba(6,24,46,.5);border-radius:10px}
+.rl{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid rgba(63,208,255,.14);font-size:14px;flex-wrap:wrap}.rl>span{flex:1;min-width:140px}.rl small{display:block;color:var(--dim);font-size:12px}.rl input[type=number]{width:68px;padding:6px}
+#tl{max-height:300px;overflow-y:auto}.ev{display:flex;gap:8px;padding:6px 0;border-bottom:1px solid rgba(63,208,255,.1);font-size:13.5px;line-height:1.35}.ev time{flex:none;font:700 10px var(--h);color:var(--dim);padding-top:3px}.ev:before{content:"";flex:none;width:8px;height:8px;margin-top:6px;border-radius:50%;background:var(--cy)}
+.ev.sensor:before{background:var(--red)}.ev.auto:before{background:var(--warm)}.ev.hw:before{background:var(--grn)}.ev.user:before{background:#9fb4ff}.ev.sys:before{background:#6f8aa3}
+.hf{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}.hf label{display:block;font:700 9px var(--h);letter-spacing:.06em;color:var(--dim)}.hf input,.hf select{width:100%;margin-top:4px}.hf h4{grid-column:1/-1;margin:8px 0 0;font:800 10px var(--h);color:var(--warm);letter-spacing:.12em}
+details summary{cursor:pointer;font:700 11px var(--h);color:var(--cy);padding:6px 0}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 110px);z-index:35;max-width:92vw;padding:10px 16px;border-radius:12px;font:600 14px/1.35 var(--b);background:rgba(5,20,40,.96);border:1px solid var(--grn);color:var(--tx);opacity:0;pointer-events:none;transition:opacity .25s;text-align:center}#toast.show{opacity:1}#toast.bad{border-color:var(--red)}
+#cfm{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 110px);z-index:32;display:none;max-width:460px;margin:0 auto;padding:12px 14px;border-radius:14px;background:rgba(5,20,40,.97);border:1px solid var(--warm);box-shadow:0 0 22px rgba(255,200,87,.35)}#cfm.show{display:block}#cfm b{display:block;font:800 9px var(--h);letter-spacing:.14em;color:var(--warm)}#cfm p{margin:6px 0 10px;font-size:15px}#cfm div{display:flex;gap:8px}
+.kbox{max-height:94dvh;overflow-y:auto}.kbox label{display:block;font:700 9px var(--h);letter-spacing:.1em;color:var(--dim)}.kbox select,.kbox input{width:100%;margin-top:4px}.kbox .warn{font-size:12.5px;color:var(--warm)}
+.flow{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.fs{flex:1;min-width:112px;padding:9px 8px;border-radius:12px;border:1px solid rgba(63,208,255,.28);background:rgba(6,24,46,.6);font:700 9px var(--h);letter-spacing:.06em;color:var(--dim);text-align:center}.fs.on{color:#04263d;background:var(--cy);box-shadow:0 0 14px rgba(63,208,255,.6)}.fs.done{color:var(--grn);border-color:rgba(72,224,164,.5)}
+.sim{padding:9px 12px;border-radius:12px;border:1px dashed var(--warm);color:var(--warm);font:800 10px var(--h);letter-spacing:.1em;text-align:center;background:rgba(255,200,87,.08)}
+.dstep{margin-top:8px;padding:12px;border-radius:14px;border:1px solid rgba(63,208,255,.25);background:rgba(8,22,42,.7);font-size:15px;line-height:1.45;white-space:pre-wrap;min-height:90px}.dstep em{display:block;margin-top:8px;font-style:normal;font-size:12.5px;color:var(--dim)}
+@media(prefers-reduced-motion:reduce){.sf{transition:none}}
+
+.ng{display:block}.nsec{display:none}
+#ntabs{display:flex;gap:6px;overflow-x:auto;margin:0 0 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}#ntabs::-webkit-scrollbar{display:none}
+#ntabs button{flex:none;font:700 10px var(--h);letter-spacing:.06em;color:var(--dim);background:none;border:1px solid rgba(63,208,255,.3);border-radius:10px;padding:10px 13px}#ntabs button.act{color:#04263d;background:var(--cy);border-color:var(--cy)}
+#hmodal{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(2,8,18,.85)}#hmodal.open{display:flex}#hmodal .kbox{max-width:760px}#hmodal p{margin:0;font-size:14px;color:var(--dim)}
+.kbtns{flex-wrap:wrap}.kbtns button{flex:1 1 40%}
+#hfull{display:none}.lrail{gap:10px}
+</style>
+</head>
+<body>
+<div id="splash"><h2>NEXUS</h2><p>Welcome to <b>Saint Joseph's School</b></p><p>Home Automation &amp; Security System<br>Smart Agriculture</p><button id="go">TAP TO START</button></div>
+<div id="fail">3D engine could not load. Please connect to the internet and refresh the page.</div>
+<canvas id="gl"></canvas>
+<div id="labels"></div>
+<div class="top"><h1>ST JOSEPH'S SCHOOL<small>NEXUS SMART HOME · TAP ANY PART</small></h1></div>
+<div class="views">
+<button data-v="iso" class="act">ISO VIEW</button><button data-v="front">FRONT</button><button data-v="top">TOP</button><button data-v="house">HOUSE</button><button data-v="farm">FARM</button><button data-v="side">SIDE</button><button data-v="back">BACK</button>
+</div>
+<div class="lrail"><button class="fab" id="fbtn" aria-label="Features" aria-expanded="false">&#10022;<small>MORE</small></button><button class="fab" id="nicb" aria-label="AI mode" style="color:#ffc857;border-color:#ffc857">AI<small>MODE</small></button><button class="fab" id="hfull" aria-label="Full screen house">&#9974;<small>FULL</small></button>
+<div class="fm" id="fmenu"><h5>DEMOS</h5><button id="tour">TOUR ▶</button><button id="sday">SMART DAY ▶</button><button id="storm">STORM MODE ▶</button><h5>TOOLS</h5><button id="nicm">AI MODE</button><button id="labbtn">DATA LAB</button><button id="hfull2">FULL SCREEN HOUSE</button><h5>SETTINGS</h5><button id="auto">AUTO ROTATE</button><button id="lbt" class="act">LABELS</button><button id="lang">EN · हिं</button><button id="key">AI SETTINGS</button><button id="espm">ESP32 SETTINGS</button></div></div>
+<div id="lab"></div>
+<button id="immx">&#10005; EXIT</button><div id="immc"></div><button id="immic" aria-label="Speak"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+<div id="flash"></div>
+<button id="tstop" aria-label="Stop tour">STOP &#9632;</button>
+<div id="scn"><b id="scnt"></b><span id="scnc"></span></div>
+<div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">&minus;</button><button id="zrs" aria-label="Reset view" style="font-size:14px">&#8634;</button></div>
+<div class="card" id="card"><button class="x" id="cx" aria-label="Close">×</button><h4 id="ct"></h4><span class="cs" id="cst"></span><p id="cd"></p><div class="ex" id="cex"></div><div class="cb" id="cbt"></div></div>
+
+<div class="panel" id="panel">
+<button class="grab" id="grab" aria-label="Expand or shrink panel"></button><button class="fsb" id="fs" aria-label="Full screen">&#10530;</button>
+<div class="ph"><button id="mic" aria-label="Speak"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><div class="mt"><div id="msg">Hi, here's Nexus. Welcome to Saint Joseph's School!</div><div id="heard">Tap the mic and talk to me in any language</div></div></div>
+<div class="tabs"><button id="t1" class="act">CONTROLS</button><button id="t2">CHAT</button><button id="t3">IDEAS</button><button id="t4">DETAILS</button></div>
+<div class="pg show" id="p1"></div>
+<div class="pg" id="chat"></div>
+<div class="pg" id="p3"></div>
+<div class="pg" id="p4"></div>
+<div class="ask"><input id="ask" placeholder="Talk to NEXUS in any language..." enterkeyhint="send" autocomplete="off"><button id="askgo">SEND</button></div>
+</div>
+
+<div class="pills" id="spill"></div>
+<div id="nic"><div class="nin">
+ <div class="nh"><div class="nlg"><div><b>AI MODE</b></div></div><div class="nchips" id="nchips"></div><button class="nx" id="nicx" aria-label="Close">&times;</button></div>
+ <div id="ntabs"><button data-s="live" class="act">LIVE</button><button data-s="score">SCORE</button><button data-s="ask">ASK AI</button><button data-s="hist">HISTORY</button><button data-s="auto">AUTOMATION</button><button data-s="log">TIMELINE</button><button data-s="demo">DEMO</button></div>
+ <div class="ng">
+  <section class="nc nsec" data-s="live"><h3>LIVE ENVIRONMENT</h3><div class="tiles" id="ntiles"></div><p class="nt" id="nsrc"></p><div class="qs"><button id="espb2">ESP32 SETTINGS</button></div></section>
+  <section class="nc nsec" data-s="score"><h3>ENVIRONMENT SCORE</h3><div class="sc"><svg viewBox="0 0 120 120"><circle class="sb" cx="60" cy="60" r="54"/><circle class="sf" id="sring" cx="60" cy="60" r="54"/><text id="snum" x="60" y="69" text-anchor="middle">--</text></svg><div id="sparts"></div></div></section>
+  <section class="nc nsec" data-s="ask"><h3>ASK AI ABOUT THE SENSORS</h3><div class="ar"><input id="nq" placeholder="Ask about the current conditions..." enterkeyhint="send" autocomplete="off"><button id="nask">ASK</button></div>
+   <div class="qs"><button data-q="">EXPLAIN NOW</button><button data-q="Is it a good time to water the plants?">WATER PLANTS?</button><button data-q="Is everything safe at home?">IS HOME SAFE?</button><button data-q="Which reading is unusual and why?">UNUSUAL?</button></div><div class="ans" id="nans">Ask a question. Answers use only the readings in the LIVE tab.</div></section>
+  <section class="nc nsec" data-s="hist"><h3>SENSOR HISTORY</h3><div class="qs" id="chsel"></div><canvas id="nch"></canvas><p class="nt">Solid line = live ESP32 data. Dashed line = simulated 3D data. Gaps = sensor unavailable.</p></section>
+  <section class="nc nsec" data-s="auto"><h3>AUTOMATION MODES</h3><div class="qs" id="modes"></div><div id="rules"></div><p class="nt">Rules run in this browser, so they work without internet or AI. They act only on real ESP32 data, or on the 3D model if simulation data is enabled, and only while this page is open.</p></section>
+  <section class="nc nsec" data-s="log"><h3>EVENT TIMELINE</h3><div id="tl"></div></section>
+  <section class="nc nsec" data-s="demo"><h3>EXHIBITION DEMO</h3><p class="nt" style="margin:0 0 10px">A guided walk-through for judges with clearly labelled simulated scenarios. It shows each step and the AI MODE tab where it appears in real use.</p><button id="demob">START DEMO MODE</button></section>
+ </div></div></div>
+<div id="demo"><div class="nin"><div class="nh"><div class="nlg"><div><b>DEMO MODE</b><small>EXHIBITION WALK-THROUGH</small></div></div><button class="nx" id="demox" aria-label="Close">&times;</button></div>
+ <div class="sim">SIMULATED SCENARIO &mdash; THESE NUMBERS ARE NOT FROM REAL SENSORS. NO COMMAND IS SENT TO ANY HARDWARE.</div>
+ <div class="qs" id="dsc"></div><div class="flow" id="dflow"></div><div class="dstep" id="dstep">Pick a scenario and press RUN.</div>
+ <div class="qs"><button class="dbtn pri" id="drun">RUN SCENARIO</button></div>
+ <details><summary>TECHNOLOGY BEHIND NEXUS</summary><div class="nt" style="white-space:pre-line">ESP32: reads the sensors (DHT temperature/humidity, analog soil and tank sensors, digital IR) and switches relays. It talks to this page over Wi-Fi HTTP.
+Analysis: a rule engine checks every reading against sensible ranges and builds a weighted score. Missing sensors are left out, never guessed.
+AI: the page sends only the current readings to the selected provider (Gemini, OpenAI, Claude or a custom API). The AI explains and advises. It cannot press any switch by itself.
+Automation: simple IF-THEN rules with hysteresis, run in the browser, so they keep working without internet.
+Honesty: an action counts as done only after the ESP32 confirms it, and every step is written to the event timeline.</div></details></div></div>
+<div id="cfm"><b>NEXUS UNDERSTOOD</b><p id="cfmt"></p><div><button class="nb pri" id="cfmok">CONFIRM</button><button class="nb" id="cfmno">CANCEL</button></div></div>
+<div id="toast"></div>
+<div id="kmodal"><div class="kbox">
+<h3>AI SETTINGS</h3>
+<label>AI PROVIDER<select id="aprov"><option value="gemini">Google Gemini</option><option value="openai">OpenAI</option><option value="claude">Anthropic Claude</option><option value="custom">Custom OpenAI-compatible API</option></select></label>
+<label>MODEL<select id="amodel"></select><input id="acm" placeholder="Type a custom model ID" autocomplete="off" spellcheck="false" style="display:none"></label>
+<label id="abl" style="display:none">BASE URL<input id="abase" placeholder="https://your-host/v1" autocomplete="off" spellcheck="false"></label>
+<label>API KEY (saved separately for each provider)<input id="akey" type="password" placeholder="Paste API key" autocomplete="off" spellcheck="false"></label>
+<p id="ahint"></p><div id="kstat"></div>
+<div class="kbtns"><button id="ktsave" class="pri">TEST &amp; SAVE</button><button id="ksave">SAVE</button><button id="ktest">TEST</button><button id="kdel">CLEAR KEY</button><button id="kclose">CLOSE</button></div>
+<p class="warn">Keys stay only in this browser (localStorage). Anyone who can open this page on this device can read them. For a public website never put keys in the page: use a small secure backend that stores the key and forwards requests.</p>
+</div></div>
+<div id="hmodal"><div class="kbox">
+<h3>ESP32 SETTINGS</h3>
+<p>Nothing is assumed. Enter the address and paths your own ESP32 firmware really uses. Until this is filled in, NEXUS shows NO DATA and never claims a hardware action worked.</p>
+<div class="hf" id="hwf"></div><div class="ans" id="hwres" style="display:none"></div>
+<div class="kbtns"><button id="hwpreset">AUTO-FILL NEXUS ESP32</button></div>
+<div class="kbtns"><button id="hwtsave" class="pri">TEST &amp; SAVE</button><button id="hwsave">SAVE</button><button id="hwtest">TEST</button><button id="hclose">CLOSE</button></div>
+</div></div>
+
+<script>
+/* ---- load Three.js (CDN, with backup) ---- */
+(function(){
+ var urls=['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js','https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js'],i=0;
+ function next(){if(i>=urls.length){document.getElementById('fail').style.display='flex';return}
+  var s=document.createElement('script');s.src=urls[i++];s.onload=function(){try{boot()}catch(e){console.error(e);document.getElementById('fail').style.display='flex'}};s.onerror=next;document.head.appendChild(s)}
+ next();
+})();
+
+function boot(){
+const $=id=>document.getElementById(id);
+const DEFAULT_KEY='';   /* optional: paste your Gemini key here */
+
+/* =============== STATE (everything starts OFF) =============== */
+const S={auto:false,sec:false,light:false,fan:false,irr:false,gate:false,ir1:false,ir2:false,ir3:false,ir4:false,dht11:false,dht22:false,wsen:false,ssen:false,buzz:false,water:72,moist:38,temp:30};
+let UL='en',buzzUntil=0,tm=0;const trig=[0,-99,-99,-99,-99];
+const P=(l,en,hi)=>l==='hi'?hi:en;
+const hum=()=>Math.round(62-(S.temp-27)*1.5);
+const IRN=[['','',''],['front-right corner','front-right corner','सामने दायां कोना'],['front-left corner','front-left corner','सामने बायां कोना'],['back-right corner','back-right corner','पीछे दायां कोना'],['back-left corner','back-left corner','पीछे बायां कोना']];
+const irPos=(n,l)=>l==='hi'?IRN[n][2]:IRN[n][1];
+const NM={light:['Smart light','स्मार्ट लाइट'],fan:['DC fan','DC पंखा'],irr:['irrigation','सिंचाई'],auto:['auto irrigation','ऑटो सिंचाई'],sec:['security system','सुरक्षा सिस्टम'],gate:['main gate','मुख्य गेट'],ir1:['IR sensor 1','IR सेंसर 1'],ir2:['IR sensor 2','IR सेंसर 2'],ir3:['IR sensor 3','IR सेंसर 3'],ir4:['IR sensor 4','IR सेंसर 4'],dht11:['DHT11 humidity sensor','DHT11 नमी सेंसर'],dht22:['DHT22 temperature sensor','DHT22 तापमान सेंसर'],wsen:['water level sensor','पानी स्तर सेंसर'],ssen:['soil moisture sensor','मिट्टी नमी सेंसर']};
+const nm=(k,l)=>NM[k][l==='hi'?1:0];
+
+/* what each part does (EN / HI) */
+const INFO={
+sec:['Security System','Master switch of the security system. It arms all four IR sensors. When it is OFF, no IR sensor can ring the buzzer.','सुरक्षा सिस्टम का मास्टर स्विच। यह चारों IR सेंसर को सक्रिय करता है। बंद होने पर कोई भी IR सेंसर बजर नहीं बजा सकता।'],
+ir1:['IR Sensor 1','Infrared proximity sensor at the front-right corner. It sends an invisible infrared beam. When a person blocks the beam, the sensor sends a signal and the buzzer rings.','सामने दाएं कोने पर इन्फ्रारेड सेंसर। यह अदृश्य इन्फ्रारेड किरण भेजता है। कोई उसे रोके तो सेंसर संकेत भेजता है और बजर बज उठता है।'],
+ir2:['IR Sensor 2','Infrared sensor at the front-left corner. Same job: detects anyone crossing its beam and triggers the buzzer.','सामने बाएं कोने पर इन्फ्रारेड सेंसर। काम वही: किरण पार करने वाले को पकड़कर बजर बजाता है।'],
+ir3:['IR Sensor 3','Infrared sensor at the back-right corner. It guards the back of the house and triggers the buzzer.','पीछे दाएं कोने पर इन्फ्रारेड सेंसर। घर के पिछले हिस्से की निगरानी करता है और बजर बजाता है।'],
+ir4:['IR Sensor 4','Infrared sensor at the back-left corner. It guards the back of the house and triggers the buzzer.','पीछे बाएं कोने पर इन्फ्रारेड सेंसर। घर के पिछले हिस्से की निगरानी करता है और बजर बजाता है।'],
+buzz:['Buzzer','Alarm buzzer. It is wired to all four IR sensors and rings only when an IR sensor detects someone. It cannot be switched on by hand.','अलार्म बजर। यह चारों IR सेंसर से जुड़ा है और तभी बजता है जब कोई IR सेंसर किसी को पकड़े। इसे हाथ से चालू नहीं किया जा सकता।'],
+all:['All Devices','Turns the light, fan, security and irrigation on or off together.','लाइट, पंखा, सुरक्षा और सिंचाई को एक साथ चालू या बंद करता है।'],
+light:['Smart Light','Street light at the front of the house. When ON it lights the yard and the windows glow.','घर के सामने की स्ट्रीट लाइट। चालू होने पर आंगन रोशन होता है और खिड़कियां चमकती हैं।'],
+fan:['DC Fan','Small DC motor fan on the house wall. It gives ventilation and cooling.','घर की दीवार पर छोटा DC मोटर पंखा। यह हवा और ठंडक देता है।'],
+irr:['Manual Irrigation','Smart farming. The DC pump pulls water from the tank and sprays it on the crops through pipes and sprinklers.','स्मार्ट खेती। DC पंप टंकी से पानी खींचकर पाइप और स्प्रिंकलर से फसल पर छिड़कता है।'],
+gate:['Main Gate','Motorised main gate. ON opens the gate, OFF closes it.','मोटर वाला मुख्य गेट। ON से खुलता है, OFF से बंद होता है।'],
+pump:['DC Water Pump','Pushes water from the tank to the field. It runs only while irrigation is ON.','टंकी से खेत तक पानी पहुंचाता है। सिर्फ सिंचाई चालू होने पर चलता है।'],
+dht22:['DHT22 Sensor','Digital sensor that measures temperature, from -40 to 80 °C with about 0.5 °C accuracy. In this project it stands in the farm and measures the air temperature around the crops.','डिजिटल सेंसर जो तापमान मापता है (-40 से 80 °C, लगभग 0.5 °C सटीक)। इस प्रोजेक्ट में यह खेत में लगकर फसल के आसपास की हवा का तापमान बताता है।'],
+dht11:['DHT11 Sensor','Digital sensor that measures humidity, from 20 to 90 % with about 5 % accuracy. In this project it stands in the farm and measures the air humidity around the crops.','डिजिटल सेंसर जो नमी (ह्यूमिडिटी) मापता है (20 से 90 %, लगभग 5 % सटीक)। इस प्रोजेक्ट में यह खेत में लगकर फसल के आसपास की हवा की नमी बताता है।'],
+wsen:['Water Level Sensor','Checks how full the storage tank is and warns when water is low, so the pump never runs dry.','टंकी में कितना पानी है यह मापता है और कम होने पर चेतावनी देता है, ताकि पंप सूखा न चले।'],
+ssen:['Soil Moisture Sensor','Its prongs go into the soil and show how wet it is, so you know when the crops need water.','इसकी छड़ें मिट्टी में लगती हैं और बताती हैं कि मिट्टी कितनी गीली है, ताकि पता चले फसल को पानी चाहिए या नहीं।'],
+esp:['ESP32 Board','The brain of the whole project. A Wi-Fi enabled microcontroller that reads every sensor and controls every device, and connects the project to the AI assistant.','पूरे प्रोजेक्ट का दिमाग। Wi-Fi वाला माइक्रोकंट्रोलर जो हर सेंसर पढ़ता है, हर उपकरण चलाता है और प्रोजेक्ट को AI असिस्टेंट से जोड़ता है।'],
+auto:['Auto Irrigation','The system waters by itself. When soil moisture falls below 30 percent and the tank has water, the pump starts. It stops at 70 percent or when the tank is low. Turning it on also switches on the soil and water sensors.','सिस्टम खुद सिंचाई करता है। मिट्टी की नमी 30 प्रतिशत से कम और टंकी में पानी हो तो पंप चालू होता है। 70 प्रतिशत होने या टंकी कम होने पर बंद। इसे चालू करने पर मिट्टी और पानी सेंसर भी चालू हो जाते हैं।']
+};
+const desc=k=>INFO[k][UL==='hi'?2:1];
+const EX={
+esp:['Typical spec: dual-core 240 MHz, 520 KB RAM, Wi-Fi + Bluetooth, 3.3 V.\nReal world: the chip inside many smart plugs and smart bulbs.','आम स्पेसिफिकेशन: डुअल-कोर 240 MHz, 520 KB RAM, Wi-Fi + Bluetooth, 3.3 V।\nअसल दुनिया में: कई स्मार्ट प्लग और स्मार्ट बल्ब के अंदर यही चिप होती है।'],
+sec:['Typical spec: a software master switch inside the ESP32 code.\nReal world: works like the arm / disarm button of a home alarm.','आम स्पेसिफिकेशन: ESP32 के कोड में बना सॉफ्टवेयर मास्टर स्विच।\nअसल दुनिया में: होम अलार्म के आर्म / डिसआर्म बटन जैसा।'],
+ir:['Typical spec: IR obstacle sensor, 3.3 to 5 V, range about 2 to 30 cm, digital output.\nReal world: used in automatic doors, hand dryers and people counters.','आम स्पेसिफिकेशन: IR ऑब्सटेकल सेंसर, 3.3 से 5 V, रेंज लगभग 2 से 30 cm, डिजिटल आउटपुट।\nअसल दुनिया में: ऑटोमैटिक दरवाजे, हैंड ड्रायर और लोग गिनने की मशीन में।'],
+buzz:['Typical spec: active buzzer, 3.3 to 5 V, loud beep when powered.\nReal world: the same idea as a burglar alarm siren.','आम स्पेसिफिकेशन: एक्टिव बजर, 3.3 से 5 V, चालू होते ही तेज आवाज।\nअसल दुनिया में: चोर अलार्म के सायरन जैसा।'],
+all:['Typical spec: one command switches four devices together.\nReal world: the "good night" button in smart homes.','आम स्पेसिफिकेशन: एक कमांड से चार उपकरण एक साथ।\nअसल दुनिया में: स्मार्ट घरों का "गुड नाइट" बटन।'],
+light:['Typical spec: LED or bulb switched by a relay or transistor from an ESP32 pin.\nReal world: smart street lights save power by glowing only when needed.','आम स्पेसिफिकेशन: ESP32 पिन से रिले या ट्रांजिस्टर द्वारा चलने वाला LED या बल्ब।\nअसल दुनिया में: स्मार्ट स्ट्रीट लाइट सिर्फ जरूरत पर जलकर बिजली बचाती हैं।'],
+fan:['Typical spec: small DC motor fan, 5 to 12 V, switched by a transistor or driver.\nReal world: smart ventilation in homes, labs and server rooms.','आम स्पेसिफिकेशन: छोटा DC मोटर पंखा, 5 से 12 V, ट्रांजिस्टर या ड्राइवर से चालू।\nअसल दुनिया में: घरों, लैब और सर्वर रूम की स्मार्ट वेंटिलेशन।'],
+irr:['Typical spec: pump + pipes + sprinklers, started by phone, voice or AI.\nReal world: sprinkler and drip farming saves a lot of water compared with hand watering.','आम स्पेसिफिकेशन: पंप + पाइप + स्प्रिंकलर, फोन, आवाज या AI से चालू।\nअसल दुनिया में: स्प्रिंकलर और ड्रिप खेती हाथ से पानी देने से काफी पानी बचाती है।'],
+gate:['Typical spec: motor or servo opened by one ESP32 command.\nReal world: remote gates in societies, farms and factories.','आम स्पेसिफिकेशन: मोटर या सर्वो, ESP32 की एक कमांड से खुलता है।\nअसल दुनिया में: सोसाइटी, खेत और फैक्ट्री के रिमोट गेट।'],
+pump:['Typical spec: mini DC pump, about 3 to 12 V, switched by a relay or transistor.\nReal world: used in drip systems, coolers and aquariums.','आम स्पेसिफिकेशन: मिनी DC पंप, लगभग 3 से 12 V, रिले या ट्रांजिस्टर से चालू।\nअसल दुनिया में: ड्रिप सिस्टम, कूलर और एक्वेरियम में।'],
+dht22:['Spec: -40 to 80 °C, accuracy about 0.5 °C, digital output, 3.3 to 5 V.\nReal world: weather stations and greenhouses.','स्पेसिफिकेशन: -40 से 80 °C, सटीकता लगभग 0.5 °C, डिजिटल आउटपुट, 3.3 से 5 V।\nअसल दुनिया में: मौसम स्टेशन और ग्रीनहाउस।'],
+dht11:['Spec: 20 to 90 % humidity, accuracy about 5 %, digital output, 3.3 to 5 V.\nReal world: room monitors and greenhouse controllers.','स्पेसिफिकेशन: 20 से 90 % नमी, सटीकता लगभग 5 %, डिजिटल आउटपुट, 3.3 से 5 V।\nअसल दुनिया में: रूम मॉनिटर और ग्रीनहाउस कंट्रोलर।'],
+wsen:['Typical spec: analog output, a higher reading means more water, 3.3 to 5 V.\nReal world: used in overhead tank alarms.','आम स्पेसिफिकेशन: एनालॉग आउटपुट, रीडिंग ज्यादा यानी पानी ज्यादा, 3.3 से 5 V।\nअसल दुनिया में: ऊपरी टंकी के अलार्म में।'],
+ssen:['Typical spec: analog output, 3.3 to 5 V, the reading changes with soil wetness.\nReal world: used in smart farms and garden pots.','आम स्पेसिफिकेशन: एनालॉग आउटपुट, 3.3 से 5 V, मिट्टी की नमी के साथ रीडिंग बदलती है।\nअसल दुनिया में: स्मार्ट खेत और गमलों में।'],
+auto:['Rule: soil below 30 % turns the pump ON, 70 % turns it OFF.\nReal world: this is how modern smart farms save time and water.','नियम: मिट्टी 30 % से कम हो तो पंप ON, 70 % होते ही OFF।\nअसल दुनिया में: आधुनिक स्मार्ट खेत ऐसे ही समय और पानी बचाते हैं।']};
+for(let i=2;i<=4;i++)EX['ir'+i]=EX.ir;EX.ir1=EX.ir;
+const exOf=k=>(EX[k]||['',''])[UL==='hi'?1:0];
+
+
+/* =============== SPEECH OUT =============== */
+let speaking=false,sid=0,lastSaid='',lastEnd=0,ac,gn,wantMic=false,rec;
+const AC=()=>{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac};
+function scriptLang(t){if(/[ऀ-ॿ]/.test(t))return'hi-IN';if(/[ঀ-৿]/.test(t))return'bn-IN';if(/[஀-௿]/.test(t))return'ta-IN';if(/[ఀ-౿]/.test(t))return'te-IN';if(/[઀-૿]/.test(t))return'gu-IN';if(/[਀-੿]/.test(t))return'pa-IN';if(/[ಀ-೿]/.test(t))return'kn-IN';if(/[ഀ-ൿ]/.test(t))return'ml-IN';return''}
+var imm=false,capT=0,alerts=0,pumpSec=0;
+function capShow(m){const c=$('immc');c.textContent=m;c.classList.add('show');clearTimeout(capT);capT=setTimeout(()=>c.classList.remove('show'),6000)}
+function say(m,lang){
+ if(imm)capShow(m);$('msg').textContent=m;lastSaid=m.toLowerCase();addChat('n',m);
+ return new Promise(res=>{
+  try{
+   const my=++sid,u=new SpeechSynthesisUtterance(m);
+   let L=(lang&&/^[a-z]{2,3}-[A-Za-z]{2}$/.test(lang))?lang:'';const sl=scriptLang(m);if(sl&&(!L||L.slice(0,2)==='en'))L=sl;u.lang=L||'en-IN';
+   try{const vs=speechSynthesis.getVoices();const v=vs.find(x=>x.lang.replace('_','-')===u.lang)||vs.find(x=>x.lang.slice(0,2)===u.lang.slice(0,2));if(v)u.voice=v}catch(e){}
+   speaking=true;let done=false;const fin=()=>{if(done)return;done=true;if(my===sid){speaking=false;lastEnd=Date.now()}res()};
+   setTimeout(fin,4000+m.length*95);
+   u.onstart=()=>{if(my===sid&&wantMic){try{rec&&rec.abort()}catch(e){}}};u.onend=u.onerror=fin;
+   speechSynthesis.cancel();speechSynthesis.speak(u);
+  }catch(e){speaking=false;lastEnd=Date.now();res()}
+ });
+}
+function isEcho(x){if(Date.now()-lastEnd>2500)return false;const w=x.toLowerCase().match(/[a-z]+/g)||[];if(w.length<3)return false;const L=new Set(lastSaid.match(/[a-z]+/g)||[]);return w.filter(a=>L.has(a)).length/w.length>=.85}
+
+/* =============== DEVICE LOGIC =============== */
+const allOn=()=>S.light&&S.fan&&S.sec&&S.irr;
+function setAll(v){S.light=S.fan=S.sec=S.irr=v;if(v&&S.water<5)S.irr=false;if(!v){S.buzz=false;S.gate=false;buzzUntil=0}}
+function act(k,v,l){const pv=snap();const r=act0(k,v,l);afterAct(pv,r);return r}
+function act0(k,v,l){
+ if(k==='all'){setAll(v===undefined?!allOn():v);const on=allOn();return{ok:true,msg:on?P(l,'Okay, light, fan, security and irrigation are all on.','ठीक है, लाइट, पंखा, सुरक्षा और सिंचाई सब चालू हैं।'):P(l,'Okay, everything is off.','ठीक है, सब कुछ बंद है।')}}
+ if(k==='irs'){const nv=v===undefined?!(S.ir1&&S.ir2&&S.ir3&&S.ir4):v;['ir1','ir2','ir3','ir4'].forEach(x=>S[x]=nv);return{ok:true,msg:P(l,'Okay, all four IR sensors are '+(nv?'on.':'off.'),'ठीक है, चारों IR सेंसर '+(nv?'चालू':'बंद')+' हैं।')}}
+ if(k==='buzz'){if(v===true)return{ok:false,msg:P(l,'The buzzer cannot be switched on by hand. It rings only when an IR sensor detects someone.','बजर हाथ से चालू नहीं हो सकता। यह सिर्फ तब बजता है जब कोई IR सेंसर किसी को पकड़े।')};
+  if(S.buzz){S.buzz=false;buzzUntil=0;return{ok:true,msg:P(l,'Okay, the buzzer is silenced.','ठीक है, बजर चुप कर दिया।')}}
+  return{ok:true,msg:P(l,'The buzzer is already silent.','बजर पहले से शांत है।')}}
+ if(k==='auto'){const nv=v===undefined?!S.auto:v;S.auto=nv;if(nv){S.ssen=true;S.wsen=true}return{ok:true,msg:nv?P(l,'Auto irrigation is on. Soil and water sensors are on. The pump will start when the soil gets dry.','ऑटो सिंचाई चालू। मिट्टी और पानी सेंसर चालू हैं। मिट्टी सूखने पर पंप अपने आप चलेगा।'):P(l,'Auto irrigation is off.','ऑटो सिंचाई बंद है।')}}
+ if(!(k in NM))return{ok:false,msg:''};
+ const nv=v===undefined?!S[k]:v;
+ if(k==='irr'&&nv&&S.water<5)return{ok:false,msg:P(l,'The tank is empty, so irrigation cannot start.','टंकी खाली है, इसलिए सिंचाई शुरू नहीं हो सकती।')};
+ S[k]=nv;if(k==='sec'&&!nv){S.buzz=false;buzzUntil=0}
+ const n=nm(k,l);let msg;
+ if(k==='gate')msg=nv?P(l,'Okay, the main gate is opening.','ठीक है, मुख्य गेट खुल रहा है।'):P(l,'Okay, the main gate is closing.','ठीक है, मुख्य गेट बंद हो रहा है।');
+ else if(k==='sec')msg=nv?P(l,'Security system is on. Turn on the IR sensors to arm them.','सुरक्षा सिस्टम चालू है। IR सेंसर चालू करने पर वे सक्रिय होंगे।'):P(l,'Security system is off.','सुरक्षा सिस्टम बंद है।');
+ else if(k==='irr')msg=nv?P(l,'Okay, irrigation started. The pump is running.','ठीक है, सिंचाई शुरू हो गई, पंप चल रहा है।'):P(l,'Okay, irrigation stopped.','ठीक है, सिंचाई बंद हो गई।');
+ else msg=P(l,'Okay, '+n+' is '+(nv?'on.':'off.'),'ठीक है, '+n+(nv?' चालू कर दिया।':' बंद कर दिया।'));
+ return{ok:true,msg};
+}
+function intruder(n,l){
+ n=n||1;l=l||UL;
+ let auto=false;if(!S.sec){S.sec=true;auto=true}if(!S['ir'+n]){S['ir'+n]=true;auto=true}if(auto)paint();
+ const f=FOC['ir'+n];G.t.set(-f[0],f[1],f[2]);G.r=Math.min(Math.max(G.r,5),9);G.ph=Math.min(G.ph,1.15);
+ if(!(wk&&wk.n===n&&wk.t<1))spawnWalker(n);
+ return P(l,(auto?'Security and IR sensor '+n+' switched on. ':'')+'Test person approaching IR sensor '+n+'.',(auto?'सुरक्षा और IR सेंसर '+n+' चालू किए। ':'')+'IR सेंसर '+n+' की ओर टेस्ट व्यक्ति आ रहा है।');
+}
+function fireIR(n){alerts++;S.buzz=true;buzzUntil=tm+6;trig[n]=tm;const l=UL;const m=P(l,'Intruder detected by IR sensor '+n+' at the '+irPos(n,'en')+'! The buzzer is ringing.','IR सेंसर '+n+' ने घुसपैठिए को पकड़ा, '+irPos(n,'hi')+'! बजर बज रहा है।');if(!tourOn)say(m,l==='hi'?'hi-IN':'en-IN');paint()}
+function readOut(what,l){
+  const _rd=curData();
+  if(_rd.src==='live'){
+   const _k={t:'temp',h:'hum',s:'soil',w:'water'}[what],_x=_rd.v[_k],_n={t:'temperature',h:'humidity',s:'soil moisture',w:'water tank'}[what];
+   if(_x==null)return P(l,'The ESP32 is online but sends no '+_n+' reading. Please check that sensor wiring.','ESP32 चालू है लेकिन इस सेंसर की रीडिंग नहीं आ रही। कृपया तार जांचें।');
+   const _v=Math.round(_x*10)/10;
+   if(what==='t')return P(l,'The temperature is '+_v+' degrees Celsius, live from the ESP32.','तापमान '+_v+' डिग्री सेल्सियस है, ESP32 से लाइव।');
+   if(what==='h')return P(l,'The humidity is '+_v+' percent, live from the ESP32.','नमी '+_v+' प्रतिशत है, ESP32 से लाइव।');
+   if(what==='s')return P(l,'Soil moisture is '+_v+' percent, live from the ESP32.','मिट्टी की नमी '+_v+' प्रतिशत है, ESP32 से लाइव।');
+   return P(l,'The water tank is '+_v+' percent full, live from the ESP32.','टंकी '+_v+' प्रतिशत भरी है, ESP32 से लाइव।');
+  }
+ if(what==='t')return S.dht22?P(l,'The temperature is '+S.temp.toFixed(0)+' degrees Celsius, from the DHT22 sensor.','तापमान '+S.temp.toFixed(0)+' डिग्री सेल्सियस है, DHT22 सेंसर के अनुसार।'):P(l,'The DHT22 temperature sensor is off. Turn it on first.','DHT22 तापमान सेंसर बंद है। पहले उसे चालू करें।');
+ if(what==='h')return S.dht11?P(l,'The humidity is '+hum()+' percent, from the DHT11 sensor.','नमी '+hum()+' प्रतिशत है, DHT11 सेंसर के अनुसार।'):P(l,'The DHT11 humidity sensor is off. Turn it on first.','DHT11 नमी सेंसर बंद है। पहले उसे चालू करें।');
+ if(what==='s')return S.ssen?P(l,'Soil moisture is '+Math.round(S.moist)+' percent.','मिट्टी की नमी '+Math.round(S.moist)+' प्रतिशत है।'):P(l,'The soil moisture sensor is off. Turn it on first.','मिट्टी नमी सेंसर बंद है। पहले उसे चालू करें।');
+ return S.wsen?P(l,'The water tank is '+Math.round(S.water)+' percent full.','पानी की टंकी '+Math.round(S.water)+' प्रतिशत भरी है।'):P(l,'The water level sensor is off. Turn it on first.','पानी स्तर सेंसर बंद है। पहले उसे चालू करें।');
+}
+function panelDown(m){const p=$('panel');p.classList.remove('full','big','mini');if(m)p.classList.add('mini');autoFull=false;noAuto=Date.now()+1500;if(cardKey){cardKey=null;$('card').classList.remove('show')}syncPanel()}
+function showFx(keys,m){keys=[...new Set(keys.map(k=>k==='irs'?'sec':k))].filter(k=>FOC[k]);if(!keys.length)return;if(keys.length===1&&cardKey===keys[0])return;panelDown(m);
+ if(keys.length===1&&keys[0]!=='all'){focusOn(keys[0]);G.r=Math.min(42,G.r*1.3);document.querySelectorAll('.views [data-v]').forEach(b=>b.classList.remove('act'))}else setView('iso')}
+function uiToggle(k,v){tourStop();const r=act(k,v);paint();showFx([k]);if(r.msg)say(r.msg,UL==='hi'?'hi-IN':'en-IN')}
+
+/* =============== PANEL UI =============== */
+const ROWS=[
+['#','SECURITY · HOUSE (RIGHT SIDE)'],['sec','Security System','t'],['ir1','IR Sensor 1','ti'],['ir2','IR Sensor 2','ti'],['ir3','IR Sensor 3','ti'],['ir4','IR Sensor 4','ti'],['buzz','Buzzer','r'],
+['#','HOME DEVICES · HOUSE'],['all','All Devices','t'],['light','Smart Light','t'],['fan','DC Fan','t'],['gate','Main Gate','t'],
+['#','IRRIGATION FAMILY · FARM (LEFT SIDE)'],['irr','Manual Irrigation','t'],['auto','Auto Irrigation','ta'],['pump','DC Water Pump','r'],['wsen','Water Level Sensor · Tank','tb'],['ssen','Soil Moisture Sensor','tb'],
+['#','FARM CLIMATE · FARM'],['dht22','DHT22 · Temperature','t'],['dht11','DHT11 · Humidity','t']];
+ROWS.forEach(r=>{
+ if(r[0]==='#'){const h=document.createElement('div');h.className='grp';h.textContent=r[1];$('p1').appendChild(h);return}
+ const k=r[0],d=document.createElement('div');d.className='row';d.id='r_'+k;
+ const ctl=r[2]==='r'?'<div class="chip" id="v_'+k+'">--</div>':(r[2]==='ti'?'<button class="tst" data-t="'+k.slice(2)+'" aria-label="Test '+r[1]+'">TEST</button>':r[2]==='ta'?'<button class="tst" data-dry="1">DRY TEST</button>':'')+(r[2]==='r'?'':'<button class="sw" role="switch" aria-label="'+r[1]+'" data-k="'+k+'"><i></i><span>OFF</span></button>');
+ d.innerHTML='<div class="rt"><b>'+r[1]+'</b><span class="st" id="s_'+k+'"></span><p class="ds" id="d_'+k+'"></p>'+(r[2]==='tb'?'<div class="bar"><u id="u_'+k+'"></u></div>':'')+'</div><div class="ctl">'+ctl+'</div>';
+ $('p1').appendChild(d);
+});
+document.querySelectorAll('.sw').forEach(b=>b.onclick=()=>uiToggle(b.dataset.k));
+document.querySelectorAll('.tst[data-t]').forEach(b=>b.onclick=()=>{tourStop();panelDown();say(intruder(+b.dataset.t),UL==='hi'?'hi-IN':'en-IN')});
+document.querySelectorAll('.tst[data-dry]').forEach(b=>b.onclick=()=>{tourStop();panelDown();act('auto',true);S.moist=18;paint();focusOn('irr');say(P(UL,'Soil set to dry for the test. Watch the pump start by itself.','टेस्ट के लिए मिट्टी सूखी की गई। देखिए, पंप अपने आप चालू होगा।'),UL==='hi'?'hi-IN':'en-IN')});
+const TG=['all','sec','light','fan','irr','auto','gate','ir1','ir2','ir3','ir4','dht11','dht22','wsen','ssen'];
+function stat(k){
+ if(k==='sec')return S.sec?'ARMED':'OFF';
+ if(/^ir\d$/.test(k)){const n=+k[2];if(!S[k])return'SENSOR OFF';if(!S.sec)return'ON · SECURITY OFF, NOT ARMED';return S.buzz&&tm-trig[n]<6?'MOTION DETECTED!':'ARMED · WATCHING'}
+ if(k==='dht22')return S.dht22?'TEMPERATURE '+S.temp.toFixed(0)+' °C':'SENSOR OFF';
+ if(k==='dht11')return S.dht11?'HUMIDITY '+hum()+' %':'SENSOR OFF';
+ if(k==='wsen')return S.wsen?'TANK '+Math.round(S.water)+' %'+(S.water<20?' · LOW':''):'SENSOR OFF';
+ if(k==='ssen')return S.ssen?'SOIL '+Math.round(S.moist)+' %':'SENSOR OFF';
+ if(k==='esp')return 'ONLINE';
+ if(k==='auto')return S.auto?(S.irr?'AUTO · WATERING':'AUTO · WATCHING SOIL'):'OFF';
+ if(k==='gate')return S.gate?'OPEN':'CLOSED';
+ if(k==='buzz')return S.buzz?'ALARM RINGING':'SILENT';
+ if(k==='pump')return S.irr?'RUNNING':'IDLE';
+ if(k==='all')return allOn()?'ALL ON':'';
+ return S[k]?'ON':'OFF';
+}
+function paint(){
+ TG.forEach(k=>{const on=k==='all'?allOn():S[k],b=document.querySelector('.sw[data-k="'+k+'"]');b.setAttribute('aria-checked',on);b.querySelector('span').textContent=on?'ON':'OFF';$('r_'+k).classList.toggle('on',on)});
+ ['sec','ir1','ir2','ir3','ir4','buzz','all','light','fan','irr','gate','pump','dht22','dht11','wsen','ssen','auto'].forEach(k=>{const e=$('s_'+k);if(e){e.textContent=stat(k);e.classList.toggle('al',k==='buzz'&&S.buzz||(/^ir\d$/.test(k)&&S.buzz&&tm-trig[+k[2]]<6))}});
+ $('v_buzz').textContent=S.buzz?'ALARM':'SILENT';$('v_buzz').classList.toggle('al',S.buzz);$('v_pump').textContent=S.irr?'RUNNING':'IDLE';
+ $('u_wsen').style.width=(S.wsen?S.water:0)+'%';$('u_ssen').style.width=(S.ssen?S.moist:0)+'%';
+ updLabels();if(cardKey)fillCard(false);
+}
+function renderDesc(){Object.keys(INFO).forEach(k=>{const e=$('d_'+k);if(e)e.textContent=desc(k)});
+ $('ask').placeholder=UL==='hi'?'Nexus से किसी भी भाषा में बात करें...':'Talk to NEXUS in any language...';renderIdeas();renderWhy()}
+function renderIdeas(){
+ const L=UL;const ex=[
+ [P(L,'Normal chat','सामान्य बातचीत'),[P(L,'Hi Nexus, how are you?','हाय नेक्सस, कैसे हो?'),P(L,'Tell me a joke','एक चुटकुला सुनाओ'),P(L,'Who is the Prime Minister of India?','भारत के प्रधानमंत्री कौन हैं?'),P(L,'Explain photosynthesis in simple words','प्रकाश संश्लेषण आसान शब्दों में समझाओ')]],
+ [P(L,'Control in your own words','अपने शब्दों में कंट्रोल'),[P(L,"It's too dark outside",'बाहर बहुत अंधेरा है'),P(L,"I'm feeling hot",'मुझे बहुत गर्मी लग रही है'),P(L,'Water the crops please','फसल को पानी दे दो'),P(L,'Switch on security and all four IR sensors','सुरक्षा और चारों IR सेंसर चालू करो'),P(L,'Mujhe ghar ke andar hawa chahiye','मुझे घर के अंदर हवा चाहिए')]],
+ [P(L,'Sensor readings','सेंसर रीडिंग'),[P(L,'What is the temperature now?','अभी तापमान कितना है?'),P(L,'How humid is it?','नमी कितनी है?'),P(L,'Is the soil dry?','क्या मिट्टी सूखी है?'),P(L,'How much water is left in the tank?','टंकी में कितना पानी बचा है?')]],
+ [P(L,'Security test','सुरक्षा टेस्ट'),[P(L,'Test IR sensor 2','IR सेंसर 2 टेस्ट करो'),P(L,'Someone is at the back left','पीछे बाईं तरफ कोई है'),P(L,'Silence the buzzer','बजर बंद करो')]],
+ [P(L,'View & tour','व्यू और टूर'),[P(L,'Show me the top view','टॉप व्यू दिखाओ'),P(L,'Give me a tour of the project','प्रोजेक्ट का टूर कराओ'),P(L,'Show me the smart day demo','स्मार्ट डे डेमो दिखाओ'),P(L,'Start the storm mode','स्टॉर्म मोड चलाओ'),P(L,'Show the house full screen','घर को फुल स्क्रीन दिखाओ'),P(L,'Show the data lab graphs','डेटा लैब ग्राफ दिखाओ'),P(L,'Turn everything off, good night','सब बंद करो, शुभ रात्रि')]],
+ [P(L,'Smart combos','स्मार्ट कॉम्बो'),[P(L,'I am leaving for school, secure the house','मैं स्कूल जा रहा हूं, घर सुरक्षित करो'),P(L,'Open the gate and turn on the light','गेट खोलो और लाइट चालू करो'),P(L,'Is it a good time to water the crops?','क्या अभी फसल को पानी देना ठीक रहेगा?'),P(L,'Switch on both temperature and humidity sensors','तापमान और नमी दोनों सेंसर चालू करो')]],
+ [P(L,'Learn about the project','प्रोजेक्ट के बारे में जानें'),[P(L,'How does an IR sensor work?','IR सेंसर कैसे काम करता है?'),P(L,'What is the difference between DHT11 and DHT22?','DHT11 और DHT22 में क्या अंतर है?'),P(L,'Why is smart agriculture important?','स्मार्ट खेती क्यों जरूरी है?'),P(L,'How can AI make this project better?','AI इस प्रोजेक्ट को कैसे बेहतर बना सकता है?')]]];
+ const box=$('p3');box.innerHTML='<p class="exn">'+P(L,'You do not need fixed commands. Say or type anything, in English, Hindi or any language. Tap an idea to try it:','कोई तय कमांड ज़रूरी नहीं। किसी भी भाषा में कुछ भी बोलें या लिखें। नीचे से कोई आइडिया दबाकर देखें:')+'</p>';
+ ex.forEach(g=>{const h=document.createElement('div');h.className='grp';h.textContent=g[0];box.appendChild(h);g[1].forEach(t=>{const b=document.createElement('button');b.className='ex';b.textContent=t;b.onclick=()=>{send(t);tab(2)};box.appendChild(b)})});
+}
+function renderParts(box,L){
+ const h=document.createElement('div');h.className='grp';h.textContent=P(L,'PART BY PART','एक-एक हिस्सा');box.appendChild(h);
+ const W=P(L,'What it is and how it works','क्या है और कैसे काम करता है'),U=P(L,'Use in our project','हमारे प्रोजेक्ट में उपयोग'),R=P(L,'Real-world use','असली दुनिया में उपयोग');
+ const PT=[
+ [P(L,'ESP32 board (the brain)','ESP32 बोर्ड (दिमाग)'),P(L,'A low-cost microcontroller with a dual-core 32-bit processor, built-in Wi-Fi and Bluetooth, many GPIO pins and analog inputs. It reads sensors and switches devices through relays or driver modules.','कम खर्च वाला माइक्रोकंट्रोलर जिसमें डुअल-कोर 32-बिट प्रोसेसर, Wi-Fi, Bluetooth और कई GPIO व एनालॉग पिन हैं। यह सेंसर पढ़ता है और रिले या ड्राइवर मॉड्यूल से उपकरण चलाता है।'),P(L,'Connects the IR sensors, DHT22, DHT11, soil and water sensors, and drives the buzzer, light, fan, gate and pump. Through Wi-Fi it can also talk to the Gemini API for Nexus.','IR सेंसर, DHT22, DHT11, मिट्टी और पानी सेंसर जोड़ता है और बजर, लाइट, पंखा, गेट और पंप चलाता है। Wi-Fi से यह Nexus के लिए Gemini API से भी बात कर सकता है।'),P(L,'ESP32 boards run smart plugs, energy meters, wearables, weather stations and home-automation hubs.','ESP32 बोर्ड स्मार्ट प्लग, एनर्जी मीटर, वेयरेबल, मौसम केंद्र और होम-ऑटोमेशन हब चलाते हैं।')],
+ [P(L,'Security system (master switch)','सुरक्षा सिस्टम (मास्टर स्विच)'),P(L,'One switch that arms or disarms all four IR sensors together.','एक स्विच जो चारों IR सेंसर को एक साथ सक्रिय या बंद करता है।'),P(L,'When ON, a sensor that sees a person rings the buzzer. When OFF, the alarm cannot ring.','चालू हो तो व्यक्ति दिखने पर सेंसर बजर बजाता है। बंद हो तो अलार्म नहीं बजता।'),P(L,'Like the alarm panel in banks, shops and apartments.','बैंक, दुकान और अपार्टमेंट के अलार्म पैनल जैसा।')],
+ [P(L,'IR sensors 1 to 4','IR सेंसर 1 से 4'),P(L,'Each sensor sends an invisible infrared beam and checks whether something blocks it or reflects it back.','हर सेंसर अदृश्य इन्फ्रारेड किरण भेजता है और देखता है कि कोई उसे रोकता या वापस लौटाता है या नहीं।'),P(L,'One at each corner of the house plot, so the front and back of the house are always watched.','घर के प्लॉट के हर कोने पर एक, ताकि घर का आगे और पीछे का हिस्सा हमेशा निगरानी में रहे।'),P(L,'Automatic doors, burglar alarms, people counters and TV remotes.','ऑटोमैटिक दरवाजे, चोरी के अलार्म, लोगों की गिनती और टीवी रिमोट।')],
+ [P(L,'Buzzer','बजर'),P(L,'A small speaker that makes a loud beep when current flows through it.','छोटा स्पीकर जो करंट बहने पर तेज बीप करता है।'),P(L,'Rings only when an IR sensor catches someone. It cannot be switched on by hand.','सिर्फ तब बजता है जब कोई IR सेंसर किसी को पकड़े। इसे हाथ से चालू नहीं कर सकते।'),P(L,'Fire alarms, microwave beeps and car reverse warnings.','फायर अलार्म, माइक्रोवेव की बीप और गाड़ी के रिवर्स की चेतावनी।')],
+ [P(L,'Smart light','स्मार्ट लाइट'),P(L,'An LED lamp that a relay or transistor switches on and off.','एक LED लैंप जिसे रिले या ट्रांजिस्टर चालू-बंद करता है।'),P(L,'Lights the yard and the windows at night, by switch or by voice.','रात में आंगन और खिड़कियां रोशन करती है, स्विच या आवाज से।'),P(L,'Street lights that switch on at dusk and smart bulbs in homes.','शाम को अपने आप जलने वाली स्ट्रीट लाइट और घरों के स्मार्ट बल्ब।')],
+ [P(L,'DC fan','DC पंखा'),P(L,'A small motor with blades. It spins when DC voltage is applied.','ब्लेड वाली छोटी मोटर। DC वोल्टेज मिलने पर घूमती है।'),P(L,'Ventilates and cools the house when it is hot.','गर्मी में घर को हवा और ठंडक देता है।'),P(L,'Computer cooling, car vents and greenhouse ventilation.','कंप्यूटर की कूलिंग, गाड़ी के वेंट और ग्रीनहाउस की हवा।')],
+ [P(L,'Main gate','मुख्य गेट'),P(L,'A gate moved by a motor or servo. ON opens it, OFF closes it.','मोटर या सर्वो से चलने वाला गेट। ON से खुलता है, OFF से बंद।'),P(L,'Opens and closes by switch or voice, so nobody has to walk to it.','स्विच या आवाज से खुलता-बंद होता है, किसी को वहां जाना नहीं पड़ता।'),P(L,'Parking barriers, society gates and garage doors.','पार्किंग बैरियर, सोसाइटी गेट और गैराज के दरवाजे।')],
+ [P(L,'DHT22 (farm temperature)','DHT22 (खेत का तापमान)'),P(L,'A digital sensor that measures temperature from -40 to 80 °C with about 0.5 °C accuracy, and also humidity.','डिजिटल सेंसर जो -40 से 80 °C तापमान लगभग 0.5 °C सटीकता से मापता है, नमी भी बताता है।'),P(L,'Stands in the field and shows the heat the crops face. Hot weather means crops lose water faster.','खेत में लगा है और फसल को लगने वाली गर्मी दिखाता है। ज्यादा गर्मी में फसल का पानी जल्दी घटता है।'),P(L,'Weather stations, greenhouses, cold storage and egg incubators.','मौसम केंद्र, ग्रीनहाउस, कोल्ड स्टोरेज और अंडे के इन्क्यूबेटर।')],
+ [P(L,'DHT11 (farm humidity)','DHT11 (खेत की नमी)'),P(L,'A cheaper digital sensor that measures humidity from 20 to 90 % with about 5 % accuracy.','सस्ता डिजिटल सेंसर जो 20 से 90 % नमी लगभग 5 % सटीकता से मापता है।'),P(L,'Stands in the field and shows air humidity. Low humidity with high heat means the crops need more water.','खेत में लगा है और हवा की नमी दिखाता है। कम नमी और ज्यादा गर्मी का मतलब फसल को ज्यादा पानी चाहिए।'),P(L,'Humidifiers, air conditioners, museums and grain stores.','ह्यूमिडिफायर, एसी, म्यूजियम और अनाज गोदाम।')],
+ [P(L,'Soil moisture sensor','मिट्टी नमी सेंसर'),P(L,'Two metal prongs. Wet soil carries electricity better, so the reading shows how wet the soil is.','दो धातु की छड़ें। गीली मिट्टी बिजली ज्यादा अच्छे से चलाती है, इसी से नमी का पता चलता है।'),P(L,'Pushed into the soil. Auto irrigation uses it to decide when to water.','मिट्टी में लगी है। ऑटो सिंचाई इसी से तय करती है कि पानी कब देना है।'),P(L,'Drip irrigation on farms, garden timers and sports fields.','खेतों की ड्रिप सिंचाई, बगीचे के टाइमर और खेल के मैदान।')],
+ [P(L,'Water level sensor (tank)','पानी स्तर सेंसर (टंकी)'),P(L,'Measures how full the tank is, using a float or probes.','फ्लोट या प्रोब से मापता है कि टंकी कितनी भरी है।'),P(L,'Shows the tank percentage and stops the pump before the tank runs dry.','टंकी का प्रतिशत दिखाता है और टंकी सूखने से पहले पंप रोक देता है।'),P(L,'Overhead tanks, dams, boilers and washing machines.','छत की टंकी, बांध, बॉयलर और वॉशिंग मशीन।')],
+ [P(L,'DC pump, pipes and sprinklers','DC पंप, पाइप और स्प्रिंकलर'),P(L,'A small motor pump pushes water through pipes to the sprinklers.','छोटा मोटर पंप पाइप से पानी स्प्रिंकलर तक पहुंचाता है।'),P(L,'Runs only while irrigation is ON. It pulls water from the tank and sprays the crops.','सिर्फ सिंचाई चालू होने पर चलता है। टंकी से पानी खींचकर फसल पर छिड़कता है।'),P(L,'Farm sprinklers, fountains, aquariums and car washers.','खेत के स्प्रिंकलर, फव्वारे, एक्वेरियम और कार वॉशर।')],
+ [P(L,'Irrigation: manual and auto','सिंचाई: मैनुअल और ऑटो'),P(L,'Manual: you switch the pump yourself. Auto: the system decides using the soil and water sensors.','मैनुअल: पंप आप खुद चलाते हैं। ऑटो: मिट्टी और पानी सेंसर से सिस्टम खुद तय करता है।'),P(L,'Auto starts the pump below 30 % soil moisture and stops at 70 % or when the tank is low. Use DRY TEST to see it.','ऑटो में नमी 30 % से कम होने पर पंप चालू और 70 % पर या टंकी कम होने पर बंद। देखने के लिए DRY TEST दबाएं।'),P(L,'Smart farming saves water and labour and keeps crop yield steady.','स्मार्ट खेती पानी और मेहनत बचाती है और पैदावार स्थिर रखती है।')],
+ [P(L,'Nexus AI assistant','Nexus AI असिस्टेंट'),P(L,'A voice and chat assistant that uses a Gemini API key. It understands any sentence in any language.','आवाज और चैट वाला असिस्टेंट जो Gemini API key इस्तेमाल करता है। यह किसी भी भाषा का वाक्य समझता है।'),P(L,'Turns your words into actions, answers questions and gives the guided tour.','आपके शब्दों को काम में बदलता है, सवालों के जवाब देता है और टूर कराता है।'),P(L,'The same idea as Alexa, Google Assistant and AI helpers in cars and hospitals.','वही विचार जो Alexa, Google Assistant और कारों व अस्पतालों के AI सहायकों में है।')]];
+ PT.forEach(p=>{const d=document.createElement('div');d.className='why';const t=document.createElement('div');t.className='grp';t.style.margin='0';t.textContent=p[0];d.appendChild(t);
+  [[W,p[1]],[U,p[2]],[R,p[3]]].forEach(x=>{const a=document.createElement('h5');a.textContent=x[0];const b=document.createElement('p');b.textContent=x[1];d.appendChild(a);d.appendChild(b)});box.appendChild(d)})}
+function renderWhy(){const L=UL,box=$('p4');box.innerHTML='';
+ const G4=[
+ [P(L,'Why we built this project','यह प्रोजेक्ट क्यों बनाया'),[
+  [P(L,'Empty homes are easy targets.','खाली घर चोरों के लिए आसान निशाना होते हैं।'),P(L,' A cheap IR + buzzer system gives instant warning.',' सस्ता IR + बजर सिस्टम तुरंत चेतावनी देता है।')],
+  [P(L,'Farmers lose water and time.','किसान पानी और समय बर्बाद करते हैं।'),P(L,' Sensors tell exactly when the soil is dry.',' सेंसर बताते हैं कि मिट्टी कब सूखी है।')],
+  [P(L,'Everyday chores waste power.','रोज के काम में बिजली बर्बाद होती है।'),P(L,' Light and fan run only when needed.',' लाइट और पंखा सिर्फ जरूरत पर चलते हैं।')],
+  [P(L,'Students should build real solutions.','छात्रों को असली समाधान बनाना चाहिए।'),P(L,' This puts electronics, coding and AI in one project.',' यह प्रोजेक्ट इलेक्ट्रॉनिक्स, कोडिंग और AI को जोड़ता है।')]]],
+ [P(L,'Advantages','फायदे'),[
+  [P(L,'Safety 24x7:','24x7 सुरक्षा:'),P(L,' four IR sensors guard every corner and the buzzer rings at once.',' चार IR सेंसर हर कोना देखते हैं और बजर तुरंत बजता है।')],
+  [P(L,'Saves electricity:','बिजली की बचत:'),P(L,' devices switch off when not needed.',' जरूरत न हो तो उपकरण बंद रहते हैं।')],
+  [P(L,'Saves water:','पानी की बचत:'),P(L,' the pump runs only when needed and never runs dry.',' पंप सिर्फ जरूरत पर चलता है और सूखा नहीं चलता।')],
+  [P(L,'Low cost:','कम खर्च:'),P(L,' DHT, IR and soil sensors are cheap and easy to find.',' DHT, IR और मिट्टी सेंसर सस्ते और आसानी से मिलते हैं।')],
+  [P(L,'Easy for everyone:','सबके लिए आसान:'),P(L,' voice control in any language helps elders and people with disabilities.',' किसी भी भाषा में आवाज से कंट्रोल, बुजुर्गों और दिव्यांगों के लिए मददगार।')],
+  [P(L,'Live data:','लाइव डेटा:'),P(L,' temperature, humidity, soil and tank level are always visible.',' तापमान, नमी, मिट्टी और टंकी का स्तर हमेशा दिखता है।')]]],
+ [P(L,'Why it matters in the future','भविष्य में यह क्यों जरूरी है'),[
+  [P(L,'Water is getting scarce.','पानी कम होता जा रहा है।'),P(L,' Smart irrigation can save a large part of farm water.',' स्मार्ट सिंचाई खेती का बहुत सारा पानी बचा सकती है।')],
+  [P(L,'Smart homes are growing fast.','स्मार्ट होम तेजी से बढ़ रहे हैं।'),P(L,' Skills in IoT and automation will be in demand.',' IoT और ऑटोमेशन के हुनर की मांग बढ़ेगी।')],
+  [P(L,'Energy must be saved.','ऊर्जा बचानी जरूरी है।'),P(L,' Automation cuts waste in homes and schools.',' ऑटोमेशन घर और स्कूल में बर्बादी घटाता है।')],
+  [P(L,'Elders live alone more often.','बुजुर्ग अक्सर अकेले रहते हैं।'),P(L,' Voice control and alerts keep them safe.',' आवाज कंट्रोल और अलर्ट उन्हें सुरक्षित रखते हैं।')]]],
+ [P(L,'Why we must adopt AI','AI को अपनाना क्यों जरूरी है'),[
+  [P(L,'AI understands people, not fixed commands.','AI इंसान को समझता है, तय कमांड को नहीं।'),P(L,' Say "it is dark" and Nexus turns the light on, in any language.',' "अंधेरा है" बोलिए और Nexus लाइट चालू कर देगा, किसी भी भाषा में।')],
+  [P(L,'AI can predict, not only react.','AI सिर्फ प्रतिक्रिया नहीं, अनुमान भी लगाता है।'),P(L,' With weather data it can water crops before they dry.',' मौसम के डेटा से वह फसल सूखने से पहले पानी दे सकता है।')],
+  [P(L,'AI saves time.','AI समय बचाता है।'),P(L,' People who use AI learn and work faster than those who do not.',' AI इस्तेमाल करने वाले लोग बिना AI वालों से तेज सीखते और काम करते हैं।')],
+  [P(L,'AI breaks language barriers.','AI भाषा की दीवार तोड़ता है।'),P(L,' A farmer can talk to technology in his own language.',' किसान अपनी भाषा में तकनीक से बात कर सकता है।')],
+  [P(L,'Future jobs need AI skills.','भविष्य की नौकरियों में AI का हुनर चाहिए।'),P(L,' Learning it now gives students a head start.',' अभी सीखने से छात्रों को बढ़त मिलती है।')]]],
+ [P(L,'Future scope','आगे की योजना'),[
+  [P(L,'Live dashboard:','लाइव डैशबोर्ड:'),P(L,' the ESP32 sends sensor data over Wi-Fi to a phone app or the cloud.',' ESP32 Wi-Fi से सेंसर डेटा फोन ऐप या क्लाउड पर भेजता है।')],
+  [P(L,'Mobile app and alerts:','मोबाइल ऐप और अलर्ट:'),P(L,' SMS or WhatsApp message when the buzzer rings.',' बजर बजने पर SMS या WhatsApp संदेश।')],
+  [P(L,'Camera and face recognition','कैमरा और चेहरा पहचान'),P(L,' to tell family from strangers.',' ताकि परिवार और अजनबी में फर्क हो सके।')],
+  [P(L,'Solar power and weather API','सोलर पावर और मौसम API'),P(L,' for a fully self-running farm.',' ताकि खेत पूरी तरह खुद चले।')]]]];
+ G4.forEach(g=>{const d=document.createElement('div');d.className='why';const b=document.createElement('div');b.className='grp';b.style.margin='0';b.textContent=g[0];d.appendChild(b);const u=document.createElement('ul');
+  g[1].forEach(i=>{const li=document.createElement('li');const bb=document.createElement('b');bb.textContent=i[0];li.appendChild(bb);li.appendChild(document.createTextNode(i[1]));u.appendChild(li)});d.appendChild(u);box.appendChild(d)});renderParts(box,L)}
+function addChat(r,t){const c=$('chat');if(c.querySelector('.empty'))c.innerHTML='';const b=document.createElement('div');b.className='bub '+r;b.innerHTML=(r==='n'?'<small>NEXUS</small>':'')+'';const s=document.createElement('span');s.textContent=t;b.appendChild(s);c.appendChild(b);c.scrollTop=c.scrollHeight}
+$('chat').innerHTML='<div class="empty">Talk to Nexus here. Ask anything, or tell it what to do with the house, in any language.</div>';
+function tab(n){autoFull=false;$('panel').classList.remove('compact');const ids=['p1','chat','p3','p4'];ids.forEach((id,i)=>$(id).classList.toggle('show',i===n-1));[1,2,3,4].forEach(i=>$('t'+i).classList.toggle('act',i===n));document.querySelectorAll('.pg').forEach(e=>{if(e.id!=='chat')e.scrollTop=0});
+ $('panel').classList.toggle('big',n!==1);syncPanel();if(n===2)setTimeout(()=>{$('chat').scrollTop=$('chat').scrollHeight},50)}
+$('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);$('t3').onclick=()=>tab(3);$('t4').onclick=()=>tab(4);
+let autoFull=false,noAuto=0;
+function collapse(){const p=$('panel');p.classList.remove('full','big');autoFull=false;noAuto=Date.now()+1500;document.querySelectorAll('.pg').forEach(e=>{if(e.id!=='chat')e.scrollTop=0});syncPanel()}
+function pIdx(){const c=$('panel').classList;return c.contains('mini')?0:c.contains('full')?3:c.contains('big')?2:1}
+function pSet(i){const c=$('panel').classList;i=Math.max(0,Math.min(3,i));c.remove('mini','big','full');if(i===0)c.add('mini');else if(i===2)c.add('big');else if(i===3)c.add('big','full');autoFull=false;noAuto=Date.now()+1500;if(i!==1)document.querySelectorAll('.pg').forEach(e=>{if(e.id!=='chat')e.scrollTop=0});syncPanel()}
+let swp=0;
+function swipeOn(el){let y0=null;el.addEventListener('pointerdown',e=>{y0=e.clientY});
+ el.addEventListener('pointerup',e=>{if(y0===null)return;const dy=y0-e.clientY;y0=null;if(Math.abs(dy)>26){swp=Date.now();pSet(pIdx()+(dy>0?1:-1))}});
+ el.addEventListener('pointercancel',()=>{y0=null})}
+$('grab').onclick=()=>{if(Date.now()-swp<350)return;const i=pIdx();pSet(i===0||i===3?1:i+1)};
+$('fs').onclick=()=>{pSet(pIdx()===3?1:3)};
+swipeOn($('grab'));document.querySelectorAll('.ph,.tabs').forEach(swipeOn);
+function send(v){v=(v||'').trim();if(!v)return;$('heard').textContent='You: '+v;addChat('u',v);handle(v)}
+$('askgo').onclick=()=>{const v=$('ask').value;$('ask').value='';send(v)};$('ask').onkeydown=e=>{if(e.key==='Enter'){const v=$('ask').value;$('ask').value='';send(v)}};
+const closeFm=()=>{$('fmenu').classList.remove('open');$('fbtn').setAttribute('aria-expanded','false')};
+$('fbtn').onclick=e=>{e.stopPropagation();const o=$('fmenu').classList.toggle('open');$('fbtn').setAttribute('aria-expanded',o)};
+$('fmenu').addEventListener('click',e=>{if(e.target.closest('button'))closeFm()});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.lrail'))closeFm()});
+$('lang').onclick=()=>{UL=UL==='en'?'hi':'en';$('lang').textContent=UL==='en'?'EN · हिं':'हिं · EN';renderDesc();if(rec&&wantMic){try{rec.abort()}catch(e){}}say(UL==='hi'?'अब मैं हिंदी में सुनूंगा, और किसी भी भाषा में जवाब दूंगा।':'Now listening in English. I can still answer in any language.',UL==='hi'?'hi-IN':'en-IN')};
+
+/* =============== AI PROVIDERS (Gemini / OpenAI / Claude / custom) =============== */
+const PROV={gemini:{n:'Google Gemini',m:['gemini-3.5-flash-lite','gemini-3.8-flash'],b:'https://generativelanguage.googleapis.com/v1beta',h:'Free key: aistudio.google.com/apikey'},
+ openai:{n:'OpenAI',m:['gpt-4o-mini','gpt-4o'],b:'https://api.openai.com/v1',h:'Key: platform.openai.com/api-keys'},
+ claude:{n:'Anthropic Claude',m:['claude-sonnet-5-5','claude-haiku-5-5','claude-opus-5-5'],b:'https://api.anthropic.com/v1',h:'Key: console.anthropic.com. Calls are sent straight from this browser.'},
+ custom:{n:'Custom OpenAI-compatible',m:[],b:'',h:'Any server that offers /chat/completions (OpenRouter, Groq, LM Studio, Ollama...). Enter its Base URL and model ID.'}};
+const AIS=(()=>{let s={};try{s=JSON.parse(localStorage.getItem('nexus_ai')||'{}')||{}}catch(e){}
+ s.p=PROV[s.p]?s.p:'gemini';s.k=s.k||{};s.m=s.m||{};s.b=s.b||{};
+ if(s.m.gemini&&!PROV.gemini.m.includes(s.m.gemini))delete s.m.gemini;
+ try{const o=localStorage.getItem('nexus_gkey')||localStorage.getItem('jarvis_gkey');if(o&&!s.k.gemini)s.k.gemini=o}catch(e){}
+ if(DEFAULT_KEY&&!s.k.gemini)s.k.gemini=DEFAULT_KEY;return s})();
+const aiSave=()=>{try{localStorage.setItem('nexus_ai',JSON.stringify(AIS));return true}catch(e){return false}};
+const getKey=()=>AIS.k[AIS.p]||'';
+const aiModel=()=>AIS.m[AIS.p]||PROV[AIS.p].m[0]||'';
+const aiBase=()=>(AIS.p==='custom'?(AIS.b.custom||''):PROV[AIS.p].b).replace(/\/+$/,'');
+const keyMark=()=>{$('key').classList.toggle('act',!!getKey());stPill()};
+function aiErr(st,body,p){let d='';try{const j=JSON.parse(body);d=(j.error&&(j.error.message||j.error.type))||j.message||''}catch(e){d=String(body||'').slice(0,160)}
+ d=String(d).replace(/\s+/g,' ').slice(0,170);const N=PROV[p].n;let kind='http',m;
+ if(st===429){kind='lim';m=N+' says the usage limit or quota is reached. Wait a little or check the plan/billing.'}
+ else if(st===401||st===403||(st===400&&/api.?key|key not valid|invalid.*key/i.test(d))){kind='bad';m=N+' rejected the API key. Paste the full key again for this provider.'}
+ else if(st===404){kind='nomodel';m='Model or address not found. Check the model ID'+(p==='custom'?' and the Base URL':'')+'.'}
+ else if(st===400)m='The request was refused as invalid. The model ID may not be valid for '+N+'.';
+ else if(st>=500){kind='overload';m=N+' is temporarily busy (HTTP '+st+'). NEXUS will try its fallback model.';}
+ else m='Unexpected error '+st+' from '+N+'.';
+ return{kind,msg:m+(d?' (API says: '+d+')':'')}}
+async function aiCall(o){
+ const p=AIS.p,key=getKey(),mod=o.model||aiModel(),base=aiBase();
+ if(!key)throw{kind:'nokey',msg:'No API key saved for '+PROV[p].n+'. Open AI SETTINGS.'};
+ if(!mod)throw{kind:'nomodel',msg:'Choose or type a model ID in AI SETTINGS.'};
+ if(!base)throw{kind:'nomodel',msg:'Enter the Base URL of the custom API in AI SETTINGS.'};
+ let ms=o.msgs.slice();while(ms.length&&ms[0].role!=='user')ms.shift();
+ const h={'Content-Type':'application/json'};let url,b;
+ if(p==='gemini'){url=base+'/models/'+mod+':generateContent';h['x-goog-api-key']=key;const gc={temperature:.7,maxOutputTokens:o.max||700};if(o.json)gc.responseMimeType='application/json';if(/2\.5/.test(mod))gc.thinkingConfig={thinkingBudget:0};
+  b={contents:ms.map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:m.text}]})),generationConfig:gc};if(o.sys)b.systemInstruction={parts:[{text:o.sys}]}}
+ else if(p==='claude'){url=base+'/messages';h['x-api-key']=key;h['anthropic-version']='2023-06-01';h['anthropic-dangerous-direct-browser-access']='true';b={model:mod,max_tokens:o.max||700,messages:ms.map(m=>({role:m.role,content:m.text}))};if(o.sys)b.system=o.sys}
+ else{url=base+'/chat/completions';h.Authorization='Bearer '+key;b={model:mod,messages:(o.sys?[{role:'system',content:o.sys}]:[]).concat(ms.map(m=>({role:m.role,content:m.text})))};if(p==='openai'){if(o.json)b.response_format={type:'json_object'}}else b.max_tokens=o.max||700}
+ let r;try{r=await fetch(url,{method:'POST',headers:h,body:JSON.stringify(b),signal:o.signal})}
+ catch(e){if(e&&e.name==='AbortError')throw{kind:'slow',msg:'The AI took too long (timeout). Please try again.'};throw{kind:'net',msg:'Could not reach '+PROV[p].n+'. Check the internet, the Base URL, or whether the server allows requests from a browser (CORS).'}}
+ const raw=await r.text();if(!r.ok)throw aiErr(r.status,raw,p);
+ let j;try{j=JSON.parse(raw)}catch(e){throw{kind:'http',msg:'The API sent a reply that is not JSON.'}}
+ const t=p==='gemini'?((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).map(x=>x.text||'').join(''):p==='claude'?(j.content||[]).map(x=>x.text||'').join(''):((j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||'');
+ if(!String(t).trim())throw{kind:'http',msg:'The AI returned an empty answer.'};return String(t).trim()}
+async function aiRun(o){
+ if(AIS.p!=='gemini')return aiCall(o);
+ const first=o.model||aiModel(),candidates=[first].concat(PROV.gemini.m.filter(x=>x!==first));let last;
+ for(let i=0;i<Math.min(candidates.length,2);i++){
+  if(o.signal&&o.signal.aborted)throw{kind:'slow',msg:'The AI request timed out. Please try again.'};
+  const ctl=new AbortController(),onAbort=()=>ctl.abort();
+  if(o.signal)o.signal.addEventListener('abort',onAbort,{once:true});
+  const timer=setTimeout(()=>ctl.abort(),i===0?11000:9000);
+  try{return await aiCall(Object.assign({},o,{model:candidates[i],signal:ctl.signal}))}
+  catch(e){last=e;if(o.signal&&o.signal.aborted)throw{kind:'slow',msg:'The AI request timed out. Please try again.'};if(!(e&&(e.kind==='overload'||e.kind==='nomodel'||e.kind==='slow')))throw e;}
+  finally{clearTimeout(timer);if(o.signal)o.signal.removeEventListener('abort',onAbort)}
+ }
+ throw last||{kind:'slow',msg:'Gemini did not respond. Please try again.'};
+}
+async function aiTest(){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),12000);
+ try{await aiRun({msgs:[{role:'user',text:'Reply with the single word OK'}],max:20,signal:ctl.signal});return{ok:true,msg:'Connection works: '+PROV[AIS.p].n+' / '+aiModel()+'.'}}
+ catch(e){return e&&e.kind==='lim'?{ok:true,msg:'The key is valid, but: '+e.msg}:{ok:false,msg:(e&&e.msg)||'Test failed.'}}finally{clearTimeout(to)}}
+function aiForm(){const p=AIS.p,ms=PROV[p].m;$('aprov').value=p;
+ $('amodel').innerHTML=ms.map(m=>'<option>'+m+'</option>').concat('<option value="__c">Custom model ID...</option>').join('');
+ const cur=AIS.m[p]||ms[0]||'',inl=ms.includes(cur);$('amodel').value=inl?cur:'__c';$('acm').style.display=inl?'none':'block';$('acm').value=inl?'':cur;
+ $('abl').style.display=p==='custom'?'block':'none';$('abase').value=AIS.b.custom||'';$('akey').value=getKey();$('ahint').textContent=PROV[p].h}
+function aiRead(){const p=$('aprov').value;AIS.p=p;const mv=$('amodel').value;AIS.m[p]=mv==='__c'?$('acm').value.trim():mv;if(p==='custom')AIS.b.custom=$('abase').value.trim();const k=$('akey').value.trim();if(k)AIS.k[p]=k;else delete AIS.k[p]}
+const closeKey=()=>$('kmodal').classList.remove('open');
+$('key').onclick=()=>{aiForm();$('kstat').textContent=getKey()?'A key is saved on this device for '+PROV[AIS.p].n+'.':'No key saved for '+PROV[AIS.p].n+' yet.';$('kmodal').classList.add('open')};
+$('aprov').onchange=()=>{AIS.p=$('aprov').value;aiForm();$('kstat').textContent=''};
+$('amodel').onchange=()=>{const c=$('amodel').value==='__c';$('acm').style.display=c?'block':'none'};
+$('kclose').onclick=closeKey;$('kmodal').onclick=e=>{if(e.target===$('kmodal'))closeKey()};
+$('ksave').onclick=()=>{aiRead();const ok=aiSave();keyMark();$('kstat').textContent=ok?'Saved on this device. Use TEST to check the connection.':'Could not save (browser storage blocked).'};
+$('ktest').onclick=async()=>{aiRead();$('kstat').textContent='Testing connection...';const r=await aiTest();$('kstat').textContent=(r.ok?'OK. ':'FAILED. ')+r.msg;logEv('ai','AI test '+(r.ok?'passed':'failed')+': '+PROV[AIS.p].n)};
+$('kdel').onclick=()=>{const p=AIS.p;delete AIS.k[p];if(p==='gemini'){try{localStorage.removeItem('nexus_gkey');localStorage.removeItem('jarvis_gkey')}catch(e){}}aiSave();$('akey').value='';keyMark();$('kstat').textContent='Key for '+PROV[p].n+' removed from this device.'+(p==='gemini'&&DEFAULT_KEY?' (A key written inside the HTML file is still used.)':'')};
+
+const hist=[];let aiId=0,aiCtl=null;
+const AIDEV={light:'light',fan:'fan',irrigation:'irr',irr:'irr',auto:'auto',auto_irrigation:'auto',security:'sec',sec:'sec',gate:'gate',ir1:'ir1',ir2:'ir2',ir3:'ir3',ir4:'ir4',all_ir:'irs',ir_all:'irs',dht11:'dht11',dht22:'dht22',water_sensor:'wsen',soil_sensor:'ssen',all_devices:'all',all:'all',buzzer:'buzz'};
+async function askAI(text){
+ const rd=curData(),read=rdJSON(rd);
+ const state={light:S.light,fan:S.fan,irrigation:S.irr,auto_irrigation:S.auto,security:S.sec,gate_open:S.gate,ir1:S.ir1,ir2:S.ir2,ir3:S.ir3,ir4:S.ir4,dht11_sensor_on:rd.src==='live'?rd.v.hum!=null:S.dht11,dht22_sensor_on:rd.src==='live'?rd.v.temp!=null:S.dht22,water_sensor_on:rd.src==='live'?rd.v.water!=null:S.wsen,soil_sensor_on:rd.src==='live'?rd.v.soil!=null:S.ssen,buzzer_ringing:S.buzz};
+const sys='You are NEXUS, the friendly voice assistant of the "Saint Joseph\'s School" project: a smart home with security system and smart agriculture. Your name is always Nexus. '+
+ 'You can have a normal, warm conversation about ANYTHING (greetings, jokes, general knowledge, school homework, advice) AND control the house. Users may speak English, Hindi, Hinglish (Hindi in Roman letters) or any other language, in any phrasing; understand the INTENT (e.g. "andhera hai" / "it is dark" means turn the light on; "garmi lag rahi hai" / "I feel hot" means turn the fan on; "paudhon ko paani do" means start irrigation; "someone is at the back left" means ir4 intruder test). '+
+ 'ALWAYS reply in the same language the user used in their latest message. If the user wrote Hinglish in Roman letters, reply in Hindi in Devanagari script. Keep replies to 1-3 short natural sentences, plain text, no markdown, no emojis, easy to say aloud. '+
+ 'Return ONLY a JSON object: {"reply":"...","lang":"BCP-47 code of the reply such as en-IN, hi-IN, mr-IN, ta-IN","actions":[...]}. '+
+ 'actions is a list (empty if nothing should change). Each item is {"device":NAME,"on":true|false} where NAME is one of: light, fan, irrigation, auto_irrigation (switches on soil and water sensors and waters automatically when soil is dry), security, gate (on=open), ir1, ir2, ir3, ir4, all_ir, dht11, dht22, water_sensor, soil_sensor, all_devices, buzzer (only on=false to silence). Other items: {"device":"view","value":"front|top|iso"}, {"device":"tour"} to start the guided tour, {"device":"smartday"} to start the Smart Day story demo (night, intruder, morning, heat, dry soil), {"device":"storm"} to start the Storm Mode demo (rain, lightning, gate, tank, intruder), {"device":"fullhouse"} to show the house full screen, {"device":"lab"} to show or hide the live data lab graphs, {\"device\":\"ai_mode\"} to open the AI mode panel, {"device":"test_ir","value":1-4} to simulate an intruder at that IR sensor. '+
+ 'Rules: only include actions the user actually asked for or clearly implied, and say in the reply what you are doing. The buzzer can never be switched on by hand; it rings only when an IR sensor detects a person. IR sensors only work while security is on. '+
+ 'Sensors start OFF and the user must switch them on, BUT when data_source is ESP32_LIVE the sensors are real hardware that is always powered: never ask the user to switch them on, and read the soil moisture, temperature, humidity and tank values directly from the readings. NO_READING_FROM_ESP32 means that sensor sends no valid value, so tell the user to check its wiring. Readings below are available only if the sensor is on; if a value is SENSOR_OFF tell the user that sensor is off and offer to turn it on (you may include the action if they asked to check it and agree). Never invent readings. '+
+  'The field data_source tells where the numbers come from: ESP32_LIVE means real hardware, SIMULATION means the 3D demo model, NONE means no data. Always say so when numbers are simulated. Never claim a device action succeeded: actions are only requests and the page reports whether the hardware confirmed them. '+
+ 'Current devices: '+JSON.stringify(state)+'. Current readings: '+JSON.stringify(read)+'.';
+ hist.push({role:'user',text});while(hist.length>2)hist.shift();
+ const id=++aiId;if(aiCtl)aiCtl.abort();aiCtl=new AbortController();const to=setTimeout(()=>aiCtl.abort(),26000);$('heard').textContent='Nexus is thinking...';
+ try{const txt=await aiRun({sys,msgs:hist,json:true,max:160,signal:aiCtl.signal});if(id!==aiId)return null;
+  let o;try{o=JSON.parse(txt.replace(/^```(?:json)?|```$/g,'').trim())}catch(e){o={reply:txt.replace(/[{}"]/g,''),actions:[]}}
+  if(!o||typeof o!=='object')o={reply:String(txt),actions:[]};
+  o.reply=String(o.reply||'').replace(/[*#`_]/g,'').trim()||'Okay.';hist.push({role:'assistant',text:o.reply});
+  logEv('ai','Voice/chat understood by '+PROV[AIS.p].n+': "'+text.slice(0,70)+'"');return o}
+ catch(e){hist.pop();throw(e&&e.kind)?e:{kind:'net',msg:'The AI request failed.'}}
+ finally{clearTimeout(to);$('heard').textContent=''}
+}
+function applyActions(list,lang){
+ const L=(lang||'').slice(0,2)==='hi'?'hi':'en';let blocked=[],fx=[];
+ (Array.isArray(list)?list:[]).forEach(a=>{
+  if(!a||!a.device)return;const d=String(a.device).toLowerCase();
+  if(d==='view'){panelDown(1);setView(a.value);return}
+  if(d==='tour'){setTimeout(tourStart,900);return}if(d==='smartday'){setTimeout(dayStart,900);return}if(d==='storm'){setTimeout(stormStart,900);return}if(d==='fullhouse'){immOn();return}if(d==='lab'){labToggle();return}if(d==='ai_mode'){nicOpenF();return}
+  if(d==='test_ir'){const n=Math.min(4,Math.max(1,+a.value||1));panelDown(1);const r=intruder(n,L);if(!S.sec||!S['ir'+n])blocked.push(r);return}
+  const k=AIDEV[d];if(!k)return;
+  const v=typeof a.on==='boolean'?a.on:(a.on==='true'?true:a.on==='false'?false:undefined);
+  const r=act(k,v,L);fx.push(k);if(!r.ok&&r.msg)blocked.push(r.msg);
+ });paint();if(fx.length)showFx(fx,1);return blocked;
+}
+const IMPD=new Set(['gate','security','sec','irrigation','irr','all_devices','all','auto_irrigation','auto']);let cfmT=0;
+const descAct=a=>(String(a.device).toLowerCase()==='gate'?(a.on===false?'close':'open'):(a.on===false?'turn OFF':'turn ON'))+' '+String(a.device).replace(/_/g,' ');
+function cfmHide(timeout){clearTimeout(cfmT);$('cfm').classList.remove('show');if(timeout&&cfmRun){logEv('user','Command not confirmed, cancelled: '+cfmTxt)}cfmRun=null}
+let cfmRun=null,cfmTxt='';
+function cfmShow(txt,run){cfmRun=run;cfmTxt=txt;$('cfmt').textContent=txt;$('cfm').classList.add('show');clearTimeout(cfmT);cfmT=setTimeout(()=>cfmHide(true),20000)}
+$('cfmok').onclick=()=>{const r=cfmRun;cfmRun=null;cfmHide(false);if(r)r()};$('cfmno').onclick=()=>{logEv('user','Command cancelled by user: '+cfmTxt);cfmHide(false)};
+async function handle(text){
+ tourStop();
+ if(getKey()){
+  try{const o=await askAI(text);if(!o)return;
+   const imp=(Array.isArray(o.actions)?o.actions:[]).filter(a=>a&&a.device&&IMPD.has(String(a.device).toLowerCase()));
+   if(imp.length&&HC.use){const d=imp.map(descAct).join(', '),L=(o.lang||'').slice(0,2)==='hi'?'hi':'en';
+    say(P(L,'I understood: '+d+'. Please confirm on the screen.','मैंने समझा: '+d+'। कृपया स्क्रीन पर पुष्टि करें।'),o.lang);
+    cfmShow(d,()=>{const bl=applyActions(o.actions,o.lang);say(o.reply+(bl.length?' '+bl.join(' '):''),o.lang)});return}
+   const bl=applyActions(o.actions,o.lang);say(o.reply+(bl.length?' '+bl.join(' '):''),o.lang);return}
+  catch(e){if(localHandle(text,true))return;const l=localLang(text);logEv('ai','AI failed: '+((e&&e.msg)||'error'));
+   say((e&&e.msg)||P(l,'I could not reach the AI. Check your internet.','AI से जुड़ नहीं पाया। इंटरनेट जांचें।'),l==='hi'?'hi-IN':'en-IN');return}
+ }
+ if(!localHandle(text,false)){const l=localLang(text);say(P(l,'I understood only simple commands without an AI key. Tap AI SETTINGS, choose a provider and add a key so I can chat about anything.','बिना AI key के मैं सिर्फ आसान कमांड समझता हूं। AI SETTINGS दबाकर प्रदाता चुनें और key डालें।'),l==='hi'?'hi-IN':'en-IN')}
+}
+
+/* =============== OFFLINE FALLBACK PARSER (works without API key) =============== */
+const HIW=/\b(kya|karo|kar|do|band|chalu|batti|pankha|jalao|bujhao|kholo|batao|hai|nahi|mera|tum|aap|sinchai|darwaza|paani|pani|mitti|tapman|nami|shuru|abhi|kaise|kaun|naam|namaste|kitna|kitni|raho|sab)\b/i;
+const localLang=t=>(/[ऀ-ॿ]/.test(t)||HIW.test(t))?'hi':'en';
+const DEVW=[['light',['light','lights','batti','बत्ती','लाइट','bulb','lamp','roshni','रोशनी']],['fan',['fan','pankha','पंखा','पंखे']],['irr',['irrigation','pump','sinchai','सिंचाई','sprinkler','पंप']],['buzz',['buzzer','alarm','siren','अलार्म','बजर']],['sec',['security','suraksha','सुरक्षा','सिक्योरिटी']],['gate',['gate','darwaza','darwaja','गेट','दरवाजा','दरवाज़ा']],['ir1',['ir1']],['ir2',['ir2']],['ir3',['ir3']],['ir4',['ir4']],['irs',['irs']],['dht11',['dht11']],['dht22',['dht22']],['wsen',['wsen']],['ssen',['ssen']]];
+const ONW=['on','start','enable','activate','open','chalu','चालू','jalao','जलाओ','shuru','शुरू','kholo','खोलो','chala','चला'],OFFW=['off','stop','disable','close','shut','band','बंद','bujhao','बुझाओ','roko','रोको'];
+function norm(t){t=t.toLowerCase();const N={1:'(?:1|one|first|१)',2:'(?:2|two|to|too|second|२)',3:'(?:3|three|third|३)',4:'(?:4|four|for|fourth|४)'};
+ for(let n=1;n<=4;n++)t=t.replace(new RegExp('(?:^|\\s)(?:ir|i r|आईआर|आई आर)[\\s-]*(?:sensor[\\s-]*|सेंसर[\\s-]*)?'+N[n]+'(?=\\s|$)','g'),' ir'+n);
+ t=t.replace(/\bd\s*h\s*t[\s-]*(?:11|eleven)\b/g,'dht11').replace(/\bd\s*h\s*t[\s-]*(?:22|twenty[\s-]*two)\b/g,'dht22');
+ t=t.replace(/\b(?:all\s+)?ir[\s-]*sensors?\b/g,'irs').replace(/\b(?:water|tank|level)\s+sensor\b/g,'wsen').replace(/\b(?:soil|moisture|mitti)\s+sensor\b/g,'ssen');return t}
+function parseSeg(t){const w=t.split(/[^a-z0-9ऀ-ॿ]+/).filter(Boolean),has=a=>a.some(x=>w.includes(x)||(x.length>4&&t.includes(x)));const off=has(OFFW),on=!off&&has(ONW);return{has,v:off?false:on?true:undefined,devs:DEVW.filter(d=>has(d[1])).map(d=>d[0])}}
+function localHandle(raw,quiet){
+ const l=localLang(raw),t=norm(raw),sp=m=>{say(m,l==='hi'?'hi-IN':'en-IN');return true};
+ if(/^\s*(nexus[\s,]*)?(hi+|hello+|hey+|hola|namaste|namaskar|नमस्ते|नमस्कार)\b/i.test(raw))return sp(P(l,"Hi! I'm Nexus, your smart home assistant. Welcome to Saint Joseph's School. What should I do?","नमस्ते! मैं नेक्सस हूं, आपका स्मार्ट होम असिस्टेंट। सेंट जोसेफ स्कूल में आपका स्वागत है। क्या करूं?"));
+ if(/(who are you|your name|tum kaun|aap kaun|tumhara naam|आप कौन|तुम कौन|तुम्हारा नाम)/i.test(raw))return sp(P(l,"I'm Nexus, the assistant of our Saint Joseph's School project on home automation, security and smart agriculture.","मैं नेक्सस हूं, सेंट जोसेफ स्कूल के होम ऑटोमेशन, सुरक्षा और स्मार्ट खेती प्रोजेक्ट का असिस्टेंट।"));
+ if(/(how are you|kaise ho|kaisa hai|कैसे हो)/i.test(raw))return sp(P(l,"I'm great, thank you! How can I help?","मैं बिल्कुल ठीक हूं, धन्यवाद! बताइए क्या मदद करूं?"));
+ if(/(thanks|thank you|shukriya|dhanyavad|धन्यवाद|शुक्रिया)/i.test(raw))return sp(P(l,"You're welcome!","आपका स्वागत है!"));
+ if(/(what('s| is) the time|time kya|kitne baje|समय|कितने बजे)/i.test(raw))return sp(P(l,'The time is '+new Date().toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}),'अभी '+new Date().toLocaleTimeString('hi-IN',{hour:'numeric',minute:'2-digit'})+' बजे हैं'));
+ if(/\b(ai) ?(mode|center|centre)\b|एआई मोड/.test(t)){nicOpenF();return sp(P(l,'Opening AI mode.','AI मोड खोल रहा हूं।'))}
+ if(/esp32? ?(settings|connect)/.test(t)){espOpen();return sp(P(l,'Opening ESP32 settings.','ESP32 सेटिंग खोल रहा हूं।'))}
+ if(/demo ?mode/.test(t)){$('demob').onclick();return sp(P(l,'Starting demo mode.','डेमो मोड शुरू।'))}
+ if(/full ?screen|full house|फुल ?स्क्रीन/.test(t)){immOn();return true}
+ if(/data lab|dashboard|graphs?\b|डैशबोर्ड|ग्राफ/.test(t)){labToggle();return true}
+ if(/storm|toofan|tufan|तूफान|तूफ़ान|barish|बारिश/.test(t)){stormStart();return true}
+ if(/smart day|day in (the )?life|स्मार्ट डे|स्मार्ट दिन/.test(t)){dayStart();return true}
+ if(/\btour\b|टूर/.test(t)){tourStart();return true}
+ if(/front view|सामने/.test(t)){panelDown(1);setView('front');return sp(P(l,'Front view.','सामने का व्यू।'))}
+ if(/top view|टॉप/.test(t)){panelDown(1);setView('top');return sp(P(l,'Top view.','ऊपर का व्यू।'))}
+ if(/iso(metric)? view|reset view/.test(t)){panelDown(1);setView('iso');return sp(P(l,'Default view.','सामान्य व्यू।'))}
+ {const m=t.match(/\bir([1-4])\b/);if(/(intruder|simulate|trigger|someone|test|चोर)/.test(t)&&(m||/intruder|चोर/.test(t))){panelDown(1);return sp(intruder(m?+m[1]:1,l))}}
+ if(/good night|all off|everything off|turn off everything|sab band|सब बंद|शुभ रात्रि/.test(t)){const r=act('all',false,l);paint();showFx(['all'],1);return sp(r.msg)}
+ if(/all on|everything on|turn on everything|sab chalu|सब चालू/.test(t)){const r=act('all',true,l);paint();showFx(['all'],1);return sp(r.msg)}
+ const segs=t.split(/\b(?:and|then|also|aur)\b|और/).map(parseSeg);
+ let c;for(let i=segs.length-1;i>=0;i--){if(segs[i].v!==undefined)c=segs[i].v;else segs[i].v=c}
+ c=undefined;segs.forEach(s=>{if(s.v!==undefined)c=s.v;else s.v=c});
+ const msgs=[],fx=[];segs.forEach(s=>s.devs.forEach(k=>{if(s.v===undefined&&k!=='gate'&&k!=='buzz')return;const r=act(k,s.v,l);fx.push(k);if(r.msg)msgs.push(r.msg)}));
+ if(msgs.length){paint();showFx(fx,1);return sp(msgs.join(' '))}
+ const q=parseSeg(t);
+ if(q.has(['temperature','tapman','तापमान','garmi','temp']))return sp(readOut('t',l));
+ if(q.has(['humidity','nami','नमी']))return sp(readOut('h',l));
+ if(q.has(['soil','moisture','mitti','मिट्टी']))return sp(readOut('s',l));
+ if(q.has(['water','tank','paani','pani','पानी','टंकी']))return sp(readOut('w',l));
+ return false;
+}
+
+/* =============== MIC =============== */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let gen=0;
+$('mic').onclick=async()=>{
+ if(wantMic){wantMic=false;try{rec&&rec.abort()}catch(e){}$('mic').classList.remove('live');$('heard').textContent='Microphone off';return}
+ if(!SR)return say('Voice input needs Chrome. You can type below instead.');
+ try{const st=await navigator.mediaDevices.getUserMedia({audio:true});st.getTracks().forEach(t=>t.stop())}catch(e){return say('Microphone is blocked. Tap the lock icon in Chrome, allow Microphone and try again.')}
+ wantMic=true;AC();startRec();
+};
+function resumeRec(){if(!wantMic)return;if(speaking){setTimeout(resumeRec,250);return}setTimeout(()=>{if(wantMic&&!speaking)startRec();else resumeRec()},500)}
+function startRec(){
+ if(!wantMic)return;const id=++gen;rec=new SR();rec.lang=UL==='hi'?'hi-IN':'en-IN';rec.continuous=true;rec.interimResults=true;
+ rec.onstart=()=>{$('mic').classList.add('live');$('heard').textContent='Listening... talk to me ('+(UL==='hi'?'हिंदी':'English')+')'};
+ rec.onresult=e=>{if(speaking||Date.now()-lastEnd<900)return;for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i],x=r[0].transcript.trim();if(!x)continue;
+  if(!r.isFinal){$('heard').textContent='Hearing: '+x;continue}
+  if(isEcho(x))continue;$('heard').textContent='You: '+x;addChat('u',x);handle(x)}};
+ rec.onerror=ev=>{if(ev.error==='not-allowed'||ev.error==='service-not-allowed'){wantMic=false;say('Microphone is blocked. Allow it in Chrome site settings.')}};
+ rec.onend=()=>{if(wantMic)resumeRec();else $('mic').classList.remove('live')};
+ try{rec.start()}catch(e){}
+}
+function buzzSound(){if(!S.buzz){if(gn)gn.gain.value=0;return}
+ try{if(!gn){const a=AC(),o=a.createOscillator();gn=a.createGain();o.type='square';o.frequency.value=880;o.connect(gn);gn.connect(a.destination);gn.gain.value=0;o.start()}
+ gn.gain.value=Math.sin(tm*18)>0?.3:0}catch(e){}}
+
+/* =============== 3D SCENE (Three.js) =============== */
+const V3=THREE.Vector3;
+const R=new THREE.WebGLRenderer({canvas:$('gl'),antialias:true,alpha:true,powerPreference:'high-performance'});
+R.setClearColor(0x000000,0);R.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.15;
+const scene=new THREE.Scene();scene.fog=new THREE.Fog(0x06142a,50,130);
+const cam=new THREE.PerspectiveCamera(40,1,.05,200);
+const hemi=new THREE.HemisphereLight(0x9fd0ff,0x0b1630,.75);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xfff0dc,1.15);sun.position.set(8,13,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
+{const c=sun.shadow.camera;c.left=-11;c.right=11;c.top=9;c.bottom=-9;c.near=2;c.far=40}sun.shadow.bias=-.0006;scene.add(sun);
+const rim=new THREE.DirectionalLight(0x3fd0ff,.7);rim.position.set(-9,6,-9);scene.add(rim);
+const world=new THREE.Group();world.scale.x=-1;scene.add(world);world.updateMatrixWorld(true);
+const PICK=[];
+const reg=(o,key)=>o.traverse(m=>{if(m.isMesh){m.userData.key=key;PICK.push(m)}});
+const M=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.6,metalness:.1},o||{}));
+function mk(geo,mat,p,x,y,z,sh){const m=new THREE.Mesh(geo,mat);m.position.set(x||0,y||0,z||0);m.castShadow=sh!==false;m.receiveShadow=true;(p||world).add(m);return m}
+const bx=(w,h,d,mat,p,x,y,z,sh)=>mk(new THREE.BoxGeometry(w,h,d),mat,p,x,y,z,sh);
+const cyl=(rt,rb,h,mat,p,x,y,z,sh,seg)=>mk(new THREE.CylinderGeometry(rt,rb,h,seg||20),mat,p,x,y,z,sh);
+const sph=(r,mat,p,x,y,z,sh)=>mk(new THREE.SphereGeometry(r,16,12),mat,p,x,y,z,sh);
+function pipe(a,b,r,mat){a=new V3(...a);b=new V3(...b);const d=b.clone().sub(a),m=cyl(r,r,d.length(),mat,world,0,0,0,true,10);m.position.copy(a.clone().add(b).multiplyScalar(.5));m.quaternion.setFromUnitVectors(new V3(0,1,0),d.clone().normalize());return m}
+function radialTex(col){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)}
+function gridTex(){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.fillStyle='#0b2243';x.fillRect(0,0,128,128);x.strokeStyle='rgba(63,208,255,.4)';x.lineWidth=3;x.strokeRect(0,0,128,128);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(12,8);t.anisotropy=4;return t}
+
+/* platform */
+bx(12.7,.5,8.7,M(0x0a1a30,{metalness:.55,roughness:.4}),world,0,-.25,0);
+mk(new THREE.PlaneGeometry(12,8).rotateX(-Math.PI/2),M(0xffffff,{map:gridTex(),roughness:.9}),world,0,.004,0,false);
+const glowMat=new THREE.MeshBasicMaterial({map:radialTex('rgba(63,208,255,.55)'),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});
+{const m=new THREE.Mesh(new THREE.PlaneGeometry(26,20).rotateX(-Math.PI/2),glowMat);m.position.y=-.52;world.add(m)}
+const ringMat=new THREE.MeshBasicMaterial({color:0x1d6f95});
+[[0,4.28,12.9,.1,.12],[0,-4.28,12.9,.1,.12],[6.38,0,.12,.1,8.7],[-6.38,0,.12,.1,8.7]].forEach(r=>bx(r[2],r[3],r[4],ringMat,world,r[0],.04,r[1],false));
+
+/* ---- HOUSE ---- */
+const HX=-3.2,HZ=-.6;
+const wallMat=M(0xdce6f0,{roughness:.3,metalness:.35});
+const neon=new THREE.MeshBasicMaterial({color:0x3fd0ff}),dark=M(0x141c28,{metalness:.7,roughness:.3}),glassMat=new THREE.MeshStandardMaterial({color:0x1b3a5c,transparent:true,opacity:.6,emissive:0x0a3a66,emissiveIntensity:.5,metalness:.6,roughness:.1});
+bx(4.4,.14,3.4,M(0x9aa8b8),world,HX,.07,HZ);
+bx(4.2,2.2,3.2,wallMat,world,HX,1.24,HZ);
+{bx(4.8,.14,3.8,dark,world,HX,2.41,HZ);
+ [[4.8,.04,.04,0,2.5,1.9],[4.8,.04,.04,0,2.5,-1.9],[.04,.04,3.8,2.4,2.5,0],[.04,.04,3.8,-2.4,2.5,0]].forEach(e=>bx(e[0],e[1],e[2],neon,world,HX+e[3],e[4],HZ+e[5],false));
+ bx(2.8,1.0,2.2,glassMat,world,HX-.3,3.0,HZ-.1,false);
+ [[-1.4,-1.1],[1.4,-1.1],[-1.4,1.1],[1.4,1.1]].forEach(p=>bx(.06,1.0,.06,neon,world,HX-.3+p[0],3.0,HZ-.1+p[1],false));
+ bx(3.2,.1,2.6,dark,world,HX-.3,3.55,HZ-.1);
+ for(let i=0;i<3;i++){const p=bx(.85,.04,.6,M(0x0e2a5a,{metalness:.8,roughness:.2,emissive:0x0a2a66,emissiveIntensity:.4}),world,HX-1.0+i*1.0,3.75,HZ-.1);p.rotation.x=-.3}
+ cyl(.02,.02,.9,dark,world,HX+1.0,4.1,HZ-.6,false,8);sph(.05,new THREE.MeshBasicMaterial({color:0xff4060}),world,HX+1.0,4.58,HZ-.6,false);
+ bx(.9,.05,.8,dark,world,HX-.5,1.78,1.4);bx(.9,.02,.02,neon,world,HX-.5,1.76,1.8,false);
+ [[-2.1,1.6],[2.1,1.6],[-2.1,-1.6],[2.1,-1.6]].forEach(p=>bx(.12,2.3,.12,dark,world,HX+p[0],1.2,HZ+p[1]));
+ bx(.03,1.8,.03,neon,world,HX+.4,1.2,1.05,false)}
+const winMat=M(0x16294a,{emissive:0xffc860,emissiveIntensity:.02,roughness:.2,metalness:.3});
+bx(1.0,.9,.06,M(0x141c28,{metalness:.7}),world,HX+1.3,1.4,1.02);bx(.86,.76,.05,winMat,world,HX+1.3,1.4,1.05,false);
+bx(.06,.9,1.0,M(0x141c28,{metalness:.7}),world,HX-2.1,1.4,HZ);bx(.05,.76,.86,winMat,world,HX-2.12,1.4,HZ,false);
+bx(.9,1.6,.08,M(0x0f2a44,{metalness:.6,roughness:.2,emissive:0x0a3a66,emissiveIntensity:.5}),world,HX-.5,.94,1.03);sph(.04,new THREE.MeshBasicMaterial({color:0x3fd0ff}),world,HX-.28,.9,1.1);
+/* fan */
+const fanG=new THREE.Group();fanG.position.set(HX-1.25,1.95,1.07);world.add(fanG);
+cyl(.34,.34,.04,M(0x1b2a3a),fanG,0,0,-.02,false,24).rotation.x=Math.PI/2;
+mk(new THREE.TorusGeometry(.33,.045,10,28),M(0x8fa3b6,{metalness:.7}),fanG,0,0,0);
+const fanRot=new THREE.Group();fanG.add(fanRot);
+const fanMat=M(0x3fa9ff,{emissive:0x000000,roughness:.4});
+for(let k=0;k<3;k++){const g=new THREE.Group();g.rotation.z=k*2.094;fanRot.add(g);bx(.3,.11,.02,fanMat,g,.17,0,.03,false)}
+sph(.06,M(0xdddddd),fanRot,0,0,.04);reg(fanG,'fan');
+/* buzzer */
+const buzzG=new THREE.Group();buzzG.position.set(HX-.5,2.0,1.07);world.add(buzzG);
+const buzzMat=M(0xd23a3a,{emissive:0xff0000,emissiveIntensity:0,roughness:.4});
+cyl(.15,.15,.14,buzzMat,buzzG,0,0,.07,true,24).rotation.x=Math.PI/2;
+cyl(.05,.05,.02,M(0x220000),buzzG,0,0,.15,false,12).rotation.x=Math.PI/2;
+const buzzRing=new THREE.Mesh(new THREE.TorusGeometry(.2,.015,8,32),new THREE.MeshBasicMaterial({color:0xff4040,transparent:true,opacity:0}));buzzRing.position.z=.12;buzzG.add(buzzRing);reg(buzzG,'buzz');
+/* lamp */
+const LX=-.8,LZ=2.4,lampG=new THREE.Group();world.add(lampG);
+cyl(.14,.18,.12,M(0x2b3442),lampG,LX,.06,LZ);cyl(.035,.045,1.7,M(0x3a4756,{metalness:.6}),lampG,LX,.9,LZ);bx(.4,.04,.04,M(0x3a4756),lampG,LX+.17,1.74,LZ);
+const bulbMat=new THREE.MeshStandardMaterial({color:0x998866,emissive:0xffc860,emissiveIntensity:0,roughness:.3});
+const bulb=sph(.14,bulbMat,lampG,LX+.35,1.68,LZ,false);reg(lampG,'light');
+const lampL=new THREE.PointLight(0xffc860,0,8,1.6);lampL.position.set(LX+.35,1.55,LZ);world.add(lampL);
+const lampGlow=new THREE.Mesh(new THREE.PlaneGeometry(5,5).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:radialTex('rgba(255,200,100,.8)'),transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));lampGlow.position.set(LX+.35,.02,LZ);world.add(lampGlow);
+/* IR sensors + beams + wires */
+const IRP=[[-5.5,1.2],[-0.9,1.2],[-5.5,-2.4],[-0.9,-2.4]],irs=[];
+const BUZ=new V3(HX-.5,2.0,1.1);
+for(let i=0;i<4;i++){
+ const n=i+1,x=IRP[i][0],z=IRP[i][1],dir=new V3(x<HX?-1:1,0,z<HZ?-1:1).normalize(),g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=Math.atan2(dir.x,dir.z);world.add(g);
+ cyl(.035,.04,1.0,M(0x4a5666,{metalness:.6}),g,0,.5,0,true,10);
+ bx(.34,.2,.12,M(0x1a52b0,{roughness:.5}),g,0,1.08,0);
+ const em=sph(.055,M(0x2a0a3a,{roughness:.2,metalness:.5}),g,-.08,1.08,.07,false),rv=sph(.055,M(0x050505,{roughness:.2}),g,.08,1.08,.07,false);
+ const led=new THREE.Mesh(new THREE.SphereGeometry(.035,10,8),new THREE.MeshBasicMaterial({color:0x555e6a}));led.position.set(.12,1.2,0);g.add(led);
+ const bg=new THREE.ConeGeometry(.55,2.8,28,1,true);bg.translate(0,-1.4,0);bg.rotateX(-Math.PI/2);
+ const beamMat=new THREE.MeshBasicMaterial({color:0xffc857,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending});
+ const beam=new THREE.Mesh(bg,beamMat);beam.position.set(0,1.08,.08);g.add(beam);
+ const p0=new V3(x,1.1,z),mid=new V3((x+BUZ.x)/2,z<HZ?3.7:3.0,(z+BUZ.z)/2),curve=new THREE.CatmullRomCurve3([p0,new V3(x,1.5,z),mid,new V3(BUZ.x,2.4,BUZ.z+.2),BUZ]);
+ const wireMat=new THREE.MeshBasicMaterial({color:0x4b6a88});mk(new THREE.TubeGeometry(curve,28,.018,6),wireMat,world,0,0,0,false);
+ reg(g,'ir'+n);irs.push({n,g,led,beamMat,wireMat,pos:new V3(x,1.1,z),dir});
+}
+/* DHT sensors on stands inside the farm */
+function makeDHT(col,x,z,key){const g=new THREE.Group();g.position.set(x,1.45,z);world.add(g);
+ cyl(.025,.03,1.25,M(0x4a5666,{metalness:.6}),g,0,-.62,-.04,true,8);
+ bx(.4,.58,.05,M(0x1c2530),g,0,0,-.03);bx(.32,.46,.12,M(col,{roughness:.5}),g,0,0,.04);
+ for(let i=0;i<5;i++)bx(.24,.016,.012,M(0x11161d),g,0,-.15+i*.075,.105,false);
+ const led=new THREE.Mesh(new THREE.SphereGeometry(.035,10,8),new THREE.MeshBasicMaterial({color:0x555e6a}));led.position.set(.12,.24,.105);g.add(led);reg(g,key);return{g,led}}
+const d22=makeDHT(0xf4f4f4,3.58,-1.6,'dht22'),d11=makeDHT(0x2f7fd8,3.58,-2.7,'dht11');
+/* ---- TANK ---- */
+const TX=.9,TZ=-2.6;const tankG=new THREE.Group();world.add(tankG);
+[[-.42,-.42],[.42,-.42],[-.42,.42],[.42,.42]].forEach(p=>cyl(.04,.04,.85,M(0x5b6776,{metalness:.6}),tankG,TX+p[0],.42,TZ+p[1],true,8));
+bx(1.2,.06,1.2,M(0x5b6776),tankG,TX,.85,TZ);
+cyl(.62,.62,1.4,new THREE.MeshStandardMaterial({color:0x9fd8ff,transparent:true,opacity:.2,roughness:.1,metalness:.1,depthWrite:false}),tankG,TX,1.58,TZ,false,32);
+const waterGeo=new THREE.CylinderGeometry(.57,.57,1.4,32);waterGeo.translate(0,.7,0);
+const water=new THREE.Mesh(waterGeo,new THREE.MeshStandardMaterial({color:0x2d9cff,transparent:true,opacity:.7,roughness:.2,emissive:0x0b3a8a,emissiveIntensity:.5}));water.position.set(TX,.89,TZ);tankG.add(water);
+cyl(.64,.64,.06,M(0x30404f,{metalness:.5}),tankG,TX,2.3,TZ);reg(tankG,'wsen');
+const wsG=new THREE.Group();wsG.position.set(TX+.25,0,TZ+.1);world.add(wsG);
+cyl(.022,.022,1.1,M(0x222a33),wsG,0,1.78,0,false,8);bx(.26,.14,.14,M(0x0d8f8f),wsG,0,2.4,0);
+const wsLed=new THREE.Mesh(new THREE.SphereGeometry(.035,10,8),new THREE.MeshBasicMaterial({color:0x555e6a}));wsLed.position.set(.08,2.5,0);wsG.add(wsLed);reg(wsG,'wsen');
+/* pump + pipes */
+const pumpG=new THREE.Group();pumpG.position.set(1.65,0,-2.1);world.add(pumpG);
+const pumpMat=M(0x1f6fe0,{emissive:0x0a3d99,emissiveIntensity:0,roughness:.4,metalness:.3});
+bx(.7,.08,.5,M(0x2c3744),pumpG,0,.04,0);cyl(.2,.2,.5,pumpMat,pumpG,-.1,.3,0,true,20).rotation.z=Math.PI/2;
+cyl(.22,.22,.22,M(0xf0852a,{roughness:.4}),pumpG,.3,.3,0,true,20).rotation.x=Math.PI/2;reg(pumpG,'irr');
+const pipeMat=M(0x8aa4bd,{metalness:.5,roughness:.35,emissive:0x1da1ff,emissiveIntensity:0});
+pipe([TX,.85,TZ],[TX,.2,TZ],.05,pipeMat);pipe([TX,.2,TZ],[TX,.2,-2.1],.05,pipeMat);pipe([TX,.2,-2.1],[1.4,.2,-2.1],.05,pipeMat);
+pipe([2.0,.2,-2.1],[2.3,.2,-2.1],.05,pipeMat);pipe([2.3,.2,-2.1],[2.3,.2,1.9],.05,pipeMat);
+const SPR=[[2.3,-1.6],[2.3,.1],[2.3,1.8]];
+SPR.forEach(s=>{pipe([s[0],.2,s[1]],[s[0],.95,s[1]],.04,pipeMat);sph(.09,M(0xd8dde3,{metalness:.7}),world,s[0],1.0,s[1],false)});
+/* field */
+const soilMat=M(0x5a3a22,{roughness:1});bx(3.3,.22,5.7,soilMat,world,4.2,.11,-.7);bx(3.5,.06,5.9,M(0x7a7f87),world,4.2,.03,-.7,false);
+{const cg=new THREE.ConeGeometry(.15,.5,7);cg.translate(0,.25,0);const crops=new THREE.InstancedMesh(cg,M(0x39c455,{roughness:.8,flatShading:true}),40),mt=new THREE.Matrix4();let i=0;
+ for(let r=0;r<4;r++)for(let k=0;k<10;k++){mt.makeTranslation(3.2+r*.75,.22,-3.2+k*.55);crops.setMatrixAt(i++,mt)}crops.castShadow=true;crops.receiveShadow=true;world.add(crops);reg(crops,'irr')}
+const SX=3.58,SZ=.8,ssG=new THREE.Group();ssG.position.set(SX,.22,SZ);world.add(ssG);
+bx(.04,.55,.014,M(0xd0d4d9,{metalness:.8}),ssG,-.05,.27,0);bx(.04,.55,.014,M(0xd0d4d9,{metalness:.8}),ssG,.05,.27,0);bx(.22,.16,.05,M(0x111820),ssG,0,.62,0);
+const ssLed=new THREE.Mesh(new THREE.SphereGeometry(.035,10,8),new THREE.MeshBasicMaterial({color:0x555e6a}));ssLed.position.set(.07,.7,.03);ssG.add(ssLed);reg(ssG,'ssen');
+/* spray */
+const NP=SPR.length*60,pPos=new Float32Array(NP*3),pVel=[],pAge=new Float32Array(NP);
+for(let i=0;i<NP;i++){pVel.push(new V3());pAge[i]=Math.random()}
+const spray=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(pPos,3)),new THREE.PointsMaterial({color:0x9fe4ff,size:.07,transparent:true,opacity:.85,depthWrite:false}));spray.frustumCulled=false;spray.visible=false;world.add(spray);
+function resetP(i){const e=SPR[Math.floor(i/60)];pAge[i]=0;pVel[i].set(.6+Math.random()*1.5,1.5+Math.random()*1.3,(Math.random()-.5)*2.2);pPos[i*3]=e[0];pPos[i*3+1]=1.0;pPos[i*3+2]=e[1]}
+for(let i=0;i<NP;i++){resetP(i);pAge[i]=Math.random()*.9}
+/* gate + fence */
+const GZ=3.9,metal=M(0x9fb0c2,{metalness:.7,roughness:.35});
+[-1,1].forEach(s=>{bx(.16,1.3,.16,M(0x37465a,{metalness:.5}),world,s*1.0,.65,GZ);sph(.1,M(0xffc857,{emissive:0x553300}),world,s*1.0,1.38,GZ,false)});
+function leaf(dir){const g=new THREE.Group();bx(.9,.06,.05,metal,g,dir*.5,1.0,0);bx(.9,.06,.05,metal,g,dir*.5,.25,0);for(let i=0;i<5;i++)bx(.04,.8,.04,metal,g,dir*(.1+i*.2),.62,0);bx(.9,.04,.04,metal,g,dir*.5,.62,0);return g}
+const gL=leaf(1),gR=leaf(-1);gL.position.set(-.92,0,GZ);gR.position.set(.92,0,GZ);world.add(gL,gR);reg(gL,'gate');reg(gR,'gate');
+{const fm=M(0x6d7f93,{metalness:.4}),pg=new THREE.BoxGeometry(.1,.9,.1),posts=[];
+ for(let x=-5.85;x<=5.86;x+=1.17){if(Math.abs(x)>1.1)posts.push([x,GZ]);posts.push([x,-3.9])}for(let z=-3.9+1.3;z<3.9;z+=1.3){posts.push([-5.85,z],[5.85,z])}
+ const im=new THREE.InstancedMesh(pg,fm,posts.length),mt=new THREE.Matrix4();posts.forEach((p,i)=>{mt.makeTranslation(p[0],.45,p[1]);im.setMatrixAt(i,mt)});im.castShadow=true;world.add(im);
+ [.35,.7].forEach(y=>{bx(11.8,.04,.04,fm,world,0,y,-3.9,false);bx(.04,.04,7.8,fm,world,-5.85,y,0,false);bx(.04,.04,7.8,fm,world,5.85,y,0,false);bx(4.8,.04,.04,fm,world,-3.5,y,GZ,false);bx(4.8,.04,.04,fm,world,3.5,y,GZ,false)})}
+reg(ringMat&&world.children[0],'sec');
+
+/* scenery: chimney, path, trees, bushes */
+
+{const st=M(0xa9b3be,{roughness:.9});bx(.9,.03,2.6,st,world,HX-.5,.02,2.35,false);bx(3.8,.03,.9,st,world,-1.8,.02,3.2,false);
+ const trunk=M(0x5a3a22),l1=M(0x2e8b57,{flatShading:true}),l2=M(0x3fb36a,{flatShading:true});
+ [[-5.4,-.6],[-2.0,1.9],[-5.4,2.2]].forEach(p=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.28,10,8),l1);m.position.set(p[0],.22,p[1]);m.scale.y=.75;m.castShadow=true;world.add(m)})}
+
+/* ESP32 control box */
+{const eg=new THREE.Group();eg.position.set(1.0,0,1.5);world.add(eg);cyl(.05,.07,.55,dark,eg,0,.28,0,true,10);
+ bx(.62,.46,.2,dark,eg,0,.78,0);bx(.54,.38,.02,M(0x0b5d34,{roughness:.5}),eg,0,.78,.11,false);bx(.2,.2,.03,M(0x15191f,{metalness:.5}),eg,-.08,.76,.13,false);bx(.16,.08,.02,M(0xd8dde3,{metalness:.8}),eg,.16,.9,.13,false);
+ const el=new THREE.Mesh(new THREE.SphereGeometry(.03,10,8),new THREE.MeshBasicMaterial({color:0x48e0a4}));el.position.set(.2,.66,.13);eg.add(el);reg(eg,'esp')}
+
+/* walker (intruder test person) */
+const walker=new THREE.Group();cyl(.16,.2,.8,M(0xff7a3c,{emissive:0x551100}),walker,0,.55,0,true,12);sph(.15,M(0xffd1a6),walker,0,1.1,0,true);walker.visible=false;world.add(walker);
+let wk=null;
+function spawnWalker(n){const r=irs[n-1],start=r.pos.clone().add(r.dir.clone().multiplyScalar(3.2));start.y=0;const end=r.pos.clone().add(r.dir.clone().multiplyScalar(1.1));end.y=0;wk={n,t:0,start,end,fired:false}}
+
+/* =============== LABELS =============== */
+const LBL=[
+ ['sec',()=>'SECURITY',new V3(5.8,.4,3.9)],['ir1',()=>'IR 1',new V3(IRP[0][0],1.7,IRP[0][1])],['ir2',()=>'IR 2',new V3(IRP[1][0],1.7,IRP[1][1])],['ir3',()=>'IR 3',new V3(IRP[2][0],1.7,IRP[2][1])],['ir4',()=>'IR 4',new V3(IRP[3][0],1.7,IRP[3][1])],
+ ['buzz',()=>'BUZZER',new V3(HX-.5,2.45,1.1)],['fan',()=>'FAN',new V3(HX-1.25,2.5,1.1)],['light',()=>'LIGHT',new V3(LX+.35,2.1,LZ)],
+ ['dht22',()=>S.dht22?'DHT22 '+S.temp.toFixed(0)+'°C':'DHT22',new V3(3.58,2.2,-1.6)],['dht11',()=>S.dht11?'DHT11 '+hum()+'%':'DHT11',new V3(3.58,2.2,-2.7)],
+ ['wsen',()=>S.wsen?'TANK '+Math.round(S.water)+'%':'TANK',new V3(TX,2.85,TZ)],['irr',()=>S.irr?'PUMP · RUNNING':'PUMP',new V3(1.65,.85,-2.1)],['ssen',()=>S.ssen?'SOIL '+Math.round(S.moist)+'%':'SOIL',new V3(SX,1.25,SZ)],['gate',()=>'GATE',new V3(0,1.65,GZ)],['esp',()=>'ESP32',new V3(1.0,1.25,1.5)]];
+const lbEls=LBL.map(l=>{const b=document.createElement('button');b.className='lb';b.onclick=ev=>{ev.stopPropagation();openCard(l[0])};$('labels').appendChild(b);return b});
+function lbState(k){if(/^ir\d$/.test(k)){const n=+k[2];if(S.buzz&&tm-trig[n]<6)return'hot';return S[k]?'on':'off'}if(k==='buzz')return S.buzz?'hot':'';if(k==='sec')return S.sec?'on':'off';if(k==='irr')return S.irr?'on':'';return S[k]===undefined?'':S[k]?'on':'off'}
+function updLabels(){LBL.forEach((l,i)=>{const e=lbEls[i],t=l[1]();if(e.textContent!==t)e.textContent=t;e.className='lb '+lbState(l[0])})}
+const tv=new V3();
+function placeLabels(){if(!labelsOn)return;const w=innerWidth,h=innerHeight;LBL.forEach((l,i)=>{const e=lbEls[i];tv.copy(l[2]).applyMatrix4(world.matrixWorld).project(cam);
+ if(tv.z>1||Math.abs(tv.x)>1.1||Math.abs(tv.y)>1.1){if(e._v!==0){e.style.opacity=0;e.style.pointerEvents='none';e._v=0}return}
+ const x=Math.round((tv.x*.5+.5)*w),y=Math.round((-tv.y*.5+.5)*h);if(e._v!==1){e.style.opacity=1;e.style.pointerEvents='auto';e._v=1}
+ if(e._x!==x||e._y!==y){e._x=x;e._y=y;e.style.transform='translate('+x+'px,'+y+'px) translate(-50%,-50%)'}})}
+let labelsOn=true;$('lbt').onclick=()=>{labelsOn=!labelsOn;$('lbt').classList.toggle('act',labelsOn);$('labels').style.display=labelsOn?'':'none'};
+
+/* =============== CAMERA =============== */
+const C={th:.62,ph:1.0,r:19,t:new V3(0,.6,0)},G={th:.62,ph:1.0,r:19,t:new V3(0,.6,0)};let autoRot=false,lastTouch=-9,vo=0,voT=0,ho=0,hoT=0;
+const VIEWS={iso:{th:.62,ph:1.0,r:19},front:{th:0,ph:1.38,r:18},top:{th:0,ph:.2,r:21},house:{th:.55,ph:1.12,r:9.5,t:[3.2,1.4,-.6]},farm:{th:-.55,ph:1.1,r:10.5,t:[-4.2,.5,-.7]},side:{th:1.57,ph:1.2,r:18},back:{th:3.14,ph:1.1,r:19}};
+function setView(v){const o=VIEWS[v];if(!o)return;Object.assign(G,{th:o.th,ph:o.ph,r:o.r});G.t.set(...(o.t||[0,.6,0]));document.querySelectorAll('.views [data-v]').forEach(b=>b.classList.toggle('act',b.dataset.v===v))}
+const FOC={sec:[0,.4,0,16],ir1:[IRP[0][0],1.1,IRP[0][1],6.5],ir2:[IRP[1][0],1.1,IRP[1][1],6.5],ir3:[IRP[2][0],1.1,IRP[2][1],6.5],ir4:[IRP[3][0],1.1,IRP[3][1],6.5],buzz:[HX-.5,2,1.1,6],fan:[HX-1.25,1.95,1.1,5.5],light:[LX,1.2,LZ,7],dht22:[3.58,1.4,-1.6,5.5],dht11:[3.58,1.4,-2.7,5.5],wsen:[TX,1.6,TZ,7],pump:[1.65,.4,-2.1,6],esp:[1.0,.6,1.5,5.5],irr:[2.3,.6,0,10],auto:[2.3,.6,0,10],ssen:[SX,.5,SZ,6],gate:[0,.7,GZ,7],all:[0,.6,0,19]};
+function focusOn(k){const f=FOC[k==='pump'?'pump':k];if(!f)return;G.t.set(-f[0],f[1],f[2]);G.r=f[3];G.ph=Math.min(G.ph,1.15);if(k==='dht22'||k==='dht11'){G.th=.4}}
+function syncPanel(){const p=$('panel'),narrow=innerWidth<820,hide=tourOn||imm||(cardKey&&narrow);
+ document.body.classList.toggle('hidepanel',!!hide);document.body.classList.toggle('touring',!!tourOn);
+ const ph=hide?0:Math.round(p.classList.contains('full')?innerHeight:p.classList.contains('big')?innerHeight*.78:p.classList.contains('mini')?104:innerHeight*.40);$('fs').textContent=p.classList.contains('full')?'\u2715 BACK':'\u2922';
+ const cardH=(cardKey&&narrow)?Math.min(Math.round(innerHeight*.38),$('card').offsetHeight+16):0;
+ document.documentElement.style.setProperty('--pb',ph+'px');
+ voT=Math.round(Math.min(Math.max(ph,cardH)/2,innerHeight*.3));hoT=(cardKey&&!narrow)?190:0}
+function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();syncPanel()}
+addEventListener('resize',resize);
+const ptrs=new Map();let moved=0,pd=0;const cvs=$('gl');
+cvs.addEventListener('pointerdown',e=>{if(tourOn)return;cvs.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);moved=0;lastTouch=Date.now();tourStop();if(ptrs.size===2){const a=[...ptrs.values()];pd=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])}});
+cvs.addEventListener('pointermove',e=>{const o=ptrs.get(e.pointerId);if(!o)return;lastTouch=Date.now();
+ if(ptrs.size===1){const dx=e.clientX-o[0],dy=e.clientY-o[1];if(e.buttons&2||e.shiftKey)panBy(dx,dy);else{G.th-=dx*.008;G.ph=Math.max(.12,Math.min(1.52,G.ph-dy*.006))}moved+=Math.abs(dx)+Math.abs(dy);ptrs.set(e.pointerId,[e.clientX,e.clientY])}
+ else{const b=[...ptrs.values()],mx0=(b[0][0]+b[1][0])/2,my0=(b[0][1]+b[1][1])/2;ptrs.set(e.pointerId,[e.clientX,e.clientY]);const a=[...ptrs.values()],nd=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);if(pd)G.r=Math.max(1.6,Math.min(42,G.r*pd/nd));pd=nd;panBy((a[0][0]+a[1][0])/2-mx0,(a[0][1]+a[1][1])/2-my0);moved=99}});
+function panBy(dx,dy){const k=C.r*.0017,c=Math.cos(C.th),s=Math.sin(C.th);G.t.x=Math.max(-9,Math.min(9,G.t.x-(dx*c+dy*s)*k));G.t.z=Math.max(-7,Math.min(7,G.t.z-(-dx*s+dy*c)*k));G.t.y=.6}
+cvs.addEventListener('contextmenu',e=>e.preventDefault());
+$('zin').onclick=()=>{G.r=Math.max(1.6,G.r*.78)};$('zout').onclick=()=>{G.r=Math.min(42,G.r*1.28)};$('zrs').onclick=()=>{tourStop();closeCard();setView('iso')};
+const rc=new THREE.Raycaster(),mv=new THREE.Vector2();
+cvs.addEventListener('pointerup',e=>{if(ptrs.size===1&&moved<8){mv.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);rc.setFromCamera(mv,cam);const h=rc.intersectObjects(PICK,false)[0];if(h&&h.object.userData.key)openCard(h.object.userData.key)}ptrs.delete(e.pointerId);pd=0});
+cvs.addEventListener('pointercancel',e=>{ptrs.delete(e.pointerId);pd=0});
+cvs.addEventListener('wheel',e=>{e.preventDefault();G.r=Math.max(1.6,Math.min(42,G.r*Math.exp(Math.max(-60,Math.min(60,e.deltaY))*.0018)))},{passive:false});
+document.querySelectorAll('.views [data-v]').forEach(b=>b.onclick=()=>{tourStop();setView(b.dataset.v)});
+$('auto').onclick=()=>{autoRot=!autoRot;$('auto').classList.toggle('act',autoRot)};
+
+/* =============== INFO CARD + TOUR =============== */
+let cardKey=null;
+function fillCard(full){const k=cardKey;if(!k)return;const i=INFO[k];if(full){$('ct').textContent=i[0];$('cd').textContent=desc(k);$('cex').textContent=exOf(k);
+  const b=$('cbt');b.innerHTML='';if(k!=='buzz'&&k!=='pump'&&k!=='esp'){const sw=document.createElement('button');sw.className='p';sw.id='cbsw';sw.onclick=()=>uiToggle(k==='irr'?'irr':k);b.appendChild(sw)}
+  if(/^ir\d$/.test(k)){const t=document.createElement('button');t.textContent='TEST';t.onclick=()=>say(intruder(+k[2]),UL==='hi'?'hi-IN':'en-IN');b.appendChild(t)}}
+ $('cst').textContent=stat(k==='irr'?'irr':k);const sw=$('cbsw');if(sw){const on=k==='all'?allOn():S[k];sw.textContent=on?'TURN OFF':'TURN ON'}if(full)syncPanel()}
+function openCard(k){if(!INFO[k])return;tourStop();cardKey=k;$('card').classList.add('show');fillCard(true);focusOn(k)}
+function closeCard(){cardKey=null;$('card').classList.remove('show');syncPanel()}
+$('cx').onclick=()=>{closeCard();setView('iso')};
+let tourOn=false,tourTok=0,tourSnap=null,dayT=1,dayTo=1,tempBoost=0,fl=0,stormOn=false,stormK=0,nextStrike=3,lastFo=0;
+const TOURL=['esp','sec','ir1','buzz','light','fan','gate','wsen','pump','irr','ssen','dht22','dht11','auto'];
+function tourStop(){if(!tourOn)return;tourOn=false;tourTok++;$('tour').textContent='TOUR ▶';$('tour').classList.remove('act');$('sday').textContent='SMART DAY ▶';$('sday').classList.remove('act');$('storm').textContent='STORM MODE ▶';$('storm').classList.remove('act');$('scn').classList.remove('show');dayTo=1;tempBoost=0;stormOn=false;try{speechSynthesis.cancel()}catch(e){}if(tourSnap){Object.assign(S,tourSnap);tourSnap=null;buzzUntil=0;wk=null;walker.visible=false;paint()}syncPanel()}
+const SNAPK=['sec','light','fan','irr','auto','gate','ir1','ir2','ir3','ir4','dht11','dht22','wsen','ssen','buzz','water','moist'];
+const TU={
+esp:['The brain. It controls everything.','दिमाग। यही सब कुछ चलाता है।'],
+sec:['Arms all IR sensors. Security on.','सभी IR सेंसर सक्रिय। सुरक्षा चालू।'],
+ir1:['Catches intruders. Watch the test person.','घुसपैठिए को पकड़ता है। टेस्ट व्यक्ति देखिए।'],
+buzz:['Rings when an intruder is caught.','घुसपैठिया पकड़ते ही बजता है।'],
+light:['Lights the yard at night.','रात में आंगन रोशन करती है।'],
+fan:['Cools the house.','घर को ठंडक देता है।'],
+gate:['Opens without anyone walking to it.','बिना जाए अपने आप खुलता है।'],
+wsen:['Shows tank level, so the pump never runs dry.','टंकी का स्तर बताता है, पंप सूखा नहीं चलता।'],
+pump:['Sends tank water to the crops.','टंकी से फसल तक पानी भेजता है।'],
+irr:['Sprinklers water the crops.','स्प्रिंकलर फसल को पानी देते हैं।'],
+ssen:['Measures how wet the soil is.','मिट्टी कितनी गीली है यह मापता है।'],
+dht22:['Measures farm temperature.','खेत का तापमान मापता है।'],
+dht11:['Measures farm humidity.','खेत की नमी मापता है।'],
+auto:['Soil dry? The pump starts by itself.','मिट्टी सूखी? पंप अपने आप चालू।']};
+function tourDemo(k){
+ if(k==='sec')act('sec',true);
+ else if(k==='ir1'){act('sec',true);act('ir1',true);intruder(1)}
+ else if(k==='buzz'){S.sec=true;S.buzz=true;buzzUntil=tm+8;trig[1]=tm}
+ else if(k==='light'||k==='fan'||k==='gate'||k==='wsen'||k==='ssen'||k==='dht22'||k==='dht11')act(k,true);
+ else if(k==='pump'||k==='irr')act('irr',true);
+ else if(k==='auto'){act('irr',false);act('auto',true);S.moist=18}
+ paint()}
+async function tourStart(){if(tourOn){tourStop();return}tourOn=true;const tok=++tourTok;$('tour').textContent='STOP ■';$('tour').classList.add('act');tab(1);
+ tourSnap={};SNAPK.forEach(x=>tourSnap[x]=S[x]);
+ S.sec=S.light=S.fan=S.irr=S.auto=S.gate=S.ir1=S.ir2=S.ir3=S.ir4=S.dht11=S.dht22=S.wsen=S.ssen=S.buzz=false;buzzUntil=0;
+ $('panel').classList.remove('big','full');syncPanel();paint();setView('iso');
+ const hl=()=>UL==='hi'?'hi-IN':'en-IN';
+ await say(P(UL,"Quick tour of our project.","हमारे प्रोजेक्ट का छोटा टूर।"),hl());
+ for(const k of TOURL){if(tok!==tourTok)return;
+  cardKey=k;$('card').classList.add('show');fillCard(true);focusOn(k);
+  const use=TU[k][UL==='hi'?1:0];$('cd').textContent=use;syncPanel();tourDemo(k);
+  await Promise.all([say(INFO[k][0]+'. '+use,hl()),new Promise(r=>setTimeout(r,2200))]);if(tok!==tourTok)return;await new Promise(r=>setTimeout(r,200))}
+ if(tok===tourTok){tourStop();closeCard();setView('iso');say(P(UL,'That was our project. Now try Smart Day!','यह था हमारा प्रोजेक्ट। अब Smart Day देखिए!'),hl())}}
+$('tstop').onclick=()=>{tourStop();closeCard();setView('iso')};
+$('tour').onclick=()=>{tourOn?tourStop():tourStart()};
+/* =============== SMART DAY (story demo) =============== */
+function storyBegin(btn){tourOn=true;const tok=++tourTok;$(btn).textContent='STOP ■';$(btn).classList.add('act');tab(1);closeCard();closeFm();
+ tourSnap={};SNAPK.forEach(x=>tourSnap[x]=S[x]);
+ S.sec=S.light=S.fan=S.irr=S.auto=S.gate=S.ir1=S.ir2=S.ir3=S.ir4=S.dht11=S.dht22=S.wsen=S.ssen=S.buzz=false;buzzUntil=0;S.water=75;S.moist=55;dayTo=1;tempBoost=0;
+ $('panel').classList.remove('big','full');syncPanel();paint();setView('iso');
+ const hl=()=>UL==='hi'?'hi-IN':'en-IN',ok=()=>tok===tourTok,wait=ms=>new Promise(r=>setTimeout(r,ms));
+ const scene=async(ti,tih,en,hi,fn,ms)=>{if(!ok())return false;fn();paint();
+  $('scnt').textContent=P(UL,ti,tih);$('scnc').textContent=P(UL,en,hi);$('scn').classList.add('show');
+  await Promise.all([say(P(UL,en,hi),hl()),wait(2600)]);if(!ok())return false;await wait(ms||300);return ok()};
+ return{ok,scene,hl}}
+async function dayStart(){if(tourOn){tourStop();return}const{ok,scene,hl}=storyBegin('sday');
+ if(!await scene('SMART DAY','स्मार्ट डे','One day, fully automatic.','एक दिन, पूरा ऑटोमैटिक।',()=>{},200))return;
+ if(!await scene('NIGHT · SECURITY','रात · सुरक्षा','Night falls. Light on, security armed.','रात हो गई। लाइट चालू, सुरक्षा सक्रिय।',()=>{dayTo=0;S.light=true;S.sec=true;S.ir1=S.ir2=S.ir3=S.ir4=true}))return;
+ if(!await scene('INTRUDER ALERT','घुसपैठिया अलर्ट','An intruder! The IR sensor catches him, the buzzer rings.','घुसपैठिया आया! IR सेंसर ने पकड़ा, बजर बजा।',()=>{intruder(3)},1800))return;
+ if(!await scene('MORNING · GATE','सुबह · गेट','Morning. Alarm off, gate opens.','सुबह हुई। अलार्म बंद, गेट खुला।',()=>{wk=null;walker.visible=false;dayTo=1;S.buzz=false;buzzUntil=0;S.sec=false;S.ir1=S.ir2=S.ir3=S.ir4=false;S.light=false;S.gate=true;setView('front')}))return;
+ if(!await scene('NOON · HOT','दोपहर · गर्मी','Hot afternoon. Sensors read the heat, the fan starts.','गर्म दोपहर। सेंसर ने गर्मी पकड़ी, पंखा चालू।',()=>{S.gate=false;tempBoost=9;S.dht22=true;S.dht11=true;S.fan=true;focusOn('dht22')},1200))return;
+ if(!await scene('DRY SOIL · AUTO WATER','सूखी मिट्टी · ऑटो पानी','Soil is dry. The pump starts by itself.','मिट्टी सूखी है। पंप अपने आप चालू।',()=>{S.fan=false;tempBoost=0;act('auto',true);S.moist=18;focusOn('irr')},3200))return;
+ if(!ok())return;tourStop();closeCard();setView('iso');
+ say(P(UL,'A safe house and healthy crops, with no one doing anything. That is Nexus!','सुरक्षित घर और हरी फसल, बिना किसी के कुछ किए। यही है Nexus!'),hl())}
+$('sday').onclick=()=>{tourOn?tourStop():dayStart()};
+/* =============== STORM MODE =============== */
+const RN=700,rainPos=new Float32Array(RN*6),rX=new Float32Array(RN),rZ=new Float32Array(RN),rY=new Float32Array(RN),rV=new Float32Array(RN);
+for(let i=0;i<RN;i++){rX[i]=(Math.random()-.5)*22;rZ[i]=(Math.random()-.5)*18;rY[i]=Math.random()*9;rV[i]=13+Math.random()*8}
+const rainGeo=new THREE.BufferGeometry();rainGeo.setAttribute('position',new THREE.BufferAttribute(rainPos,3));
+const rain=new THREE.LineSegments(rainGeo,new THREE.LineBasicMaterial({color:0xa9d4ff,transparent:true,opacity:0}));rain.frustumCulled=false;rain.visible=false;scene.add(rain);
+const flashEl=$('flash');
+function thunder(){try{const a=AC(),n=Math.floor(a.sampleRate*1.8),b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.2);const src=a.createBufferSource();src.buffer=b;const f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=260;const g=a.createGain();g.gain.value=.5;src.connect(f);f.connect(g);g.connect(a.destination);src.start()}catch(e){}}
+function strike(){fl=1;setTimeout(()=>{fl=Math.max(fl,.8)},170);setTimeout(thunder,350)}
+function stormTick(dt){stormK+=((stormOn?1:0)-stormK)*Math.min(1,dt*1.2);const v=stormK>.02;rain.visible=v;
+ if(v){rain.material.opacity=.5*stormK;for(let i=0;i<RN;i++){let y=rY[i]-rV[i]*dt;if(y<0)y+=9;rY[i]=y;const o=i*6;rainPos[o]=rX[i];rainPos[o+1]=y;rainPos[o+2]=rZ[i];rainPos[o+3]=rX[i]-.07;rainPos[o+4]=y-.42;rainPos[o+5]=rZ[i]}rainGeo.attributes.position.needsUpdate=true}
+ if(stormOn){nextStrike-=dt;if(nextStrike<=0){strike();nextStrike=3+Math.random()*4}}
+ fl=fl>.01?fl*Math.exp(-dt*6):0;const o=Math.min(.4,fl*.4);if(o!==lastFo){flashEl.style.opacity=o;lastFo=o}}
+async function stormStart(){if(tourOn){tourStop();return}const{ok,scene,hl}=storyBegin('storm');
+ if(!await scene('STORM WARNING','तूफान चेतावनी','A storm is coming, and the gate is open!','तूफान आ रहा है, और गेट खुला है!',()=>{stormOn=true;dayTo=.2;nextStrike=2.5;S.gate=true;focusOn('gate')},200))return;
+ if(!await scene('DARK · LIGHT ON','अंधेरा · लाइट चालू','It gets dark. Light on, security armed.','अंधेरा हो गया। लाइट चालू, सुरक्षा सक्रिय।',()=>{strike();S.light=true;S.sec=true;S.ir1=S.ir2=S.ir3=S.ir4=true;setView('iso')}))return;
+ if(!await scene('GATE SECURED','गेट सुरक्षित','Nexus closes the open gate.','Nexus ने खुला गेट बंद कर दिया।',()=>{S.gate=false;focusOn('gate')}))return;
+ if(!await scene('RAIN · TANK FILLS','बारिश · टंकी भर रही','Rain fills the tank. The sensors watch the level.','बारिश से टंकी भर रही है। सेंसर स्तर देख रहे हैं।',()=>{S.wsen=true;S.ssen=true;S.auto=true;S.water=88;S.moist=82;focusOn('wsen')}))return;
+ if(!await scene('SOIL WET · PUMP OFF','मिट्टी गीली · पंप बंद','Soil is wet, so the pump stays off. Water saved.','मिट्टी गीली है, इसलिए पंप बंद रहता है। पानी की बचत।',()=>{focusOn('ssen')},200))return;
+ if(!await scene('THIEF IN THE STORM','तूफान में चोर','A thief hides in the storm. The IR sensor still catches him!','चोर तूफान में छिपा है। IR सेंसर फिर भी पकड़ लेता है!',()=>{strike();intruder(2)},1800))return;
+ if(!await scene('STORM PASSES','तूफान गुजरा','The storm passes. All calm again.','तूफान गुजर गया। सब शांत है।',()=>{wk=null;walker.visible=false;S.buzz=false;buzzUntil=0;S.sec=false;S.ir1=S.ir2=S.ir3=S.ir4=false;S.light=false;stormOn=false;dayTo=1;setView('iso')},300))return;
+ if(!ok())return;tourStop();closeCard();setView('iso');
+ say(P(UL,'Rain or shine, Nexus never sleeps!','बारिश हो या धूप, Nexus कभी नहीं सोता!'),hl())}
+$('storm').onclick=()=>{tourOn?tourStop():stormStart()};
+/* =============== FULL HOUSE + DATA LAB =============== */
+function immOn(){tourStop();closeCard();closeFm();imm=true;document.body.classList.add('imm');setView('iso');syncPanel();
+ try{const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen({navigationUI:'hide'}).catch(()=>{})}catch(e){}
+ capShow(P(UL,'Full house mode. Tap the mic to talk.','फुल हाउस मोड। बोलने के लिए माइक दबाएं।'))}
+function immOff(){imm=false;document.body.classList.remove('imm');try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}syncPanel()}
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&imm)immOff()});
+$('hfull').onclick=$('hfull2').onclick=()=>{imm?immOff():immOn()};$('immx').onclick=immOff;
+$('immic').onclick=()=>$('mic').click();
+new MutationObserver(()=>$('immic').classList.toggle('live',$('mic').classList.contains('live'))).observe($('mic'),{attributes:true,attributeFilter:['class']});
+
+const LABM=[['TEMP','',()=>S.dht22?S.temp:null,'#ff9d5c',[20,45],v=>v.toFixed(0)+'°C'],['HUMIDITY','',()=>S.dht11?hum():null,'#6fd0ff',[0,100],v=>Math.round(v)+'%'],['SOIL','',()=>S.ssen?S.moist:null,'#48e0a4',[0,100],v=>Math.round(v)+'%'],['TANK','',()=>S.wsen?S.water:null,'#9fb4ff',[0,100],v=>Math.round(v)+'%']];
+const labH=LABM.map(()=>[]),labCv=[],labVv=[];let labOpen=false;
+{const L=$('lab');L.innerHTML='<div class="lt"><span>LIVE DATA LAB</span><button id="labx" aria-label="Close">&times;</button></div><div class="lg"></div><div class="lf"><span id="lf1"></span><span id="lf2"></span><span id="lf3"></span><span id="lf4"></span></div>';
+ const g=L.querySelector('.lg');LABM.forEach((m,i)=>{const c=document.createElement('div');c.className='lc';c.innerHTML='<div class="lh"><span>'+m[0]+'</span><b>--</b></div><canvas width="200" height="68"></canvas>';g.appendChild(c);labVv.push(c.querySelector('b'));labCv.push(c.querySelector('canvas'))})}
+function labDraw(){LABM.forEach((m,i)=>{const c=labCv[i],g=c.getContext('2d'),w=c.width,h=c.height,a=labH[i],lo=m[4][0],hi=m[4][1];g.clearRect(0,0,w,h);g.strokeStyle='rgba(63,208,255,.18)';g.lineWidth=1;g.beginPath();g.moveTo(0,h/2);g.lineTo(w,h/2);g.stroke();
+  g.strokeStyle=m[3];g.lineWidth=2.5;g.lineJoin='round';g.beginPath();let pen=false;
+  a.forEach((v,j)=>{if(v===null){pen=false;return}const x=(j+60-a.length)/59*w,y=h-5-(Math.min(hi,Math.max(lo,v))-lo)/(hi-lo)*(h-10);if(!pen){g.moveTo(x,y);pen=true}else g.lineTo(x,y)});g.stroke();
+  const last=a[a.length-1];labVv[i].textContent=(last===null||last===undefined)?'OFF':m[5](last)})}
+function labFoot(){$('lf1').textContent=P(UL,'ALERTS ','अलर्ट ')+alerts;$('lf2').textContent=P(UL,'PUMP RUN ','पंप चला ')+pumpSec+'s';$('lf3').textContent=P(UL,'AUTO ','ऑटो ')+(S.auto?'ON':'OFF');$('lf4').textContent=P(UL,'GATE ','गेट ')+(S.gate?'OPEN':'CLOSED')}
+setInterval(()=>{LABM.forEach((m,i)=>{const v=m[2]();labH[i].push(v===null?null:+v);if(labH[i].length>60)labH[i].shift()});if(S.irr)pumpSec++;if(labOpen&&!document.hidden){labDraw();labFoot()}},1000);
+function labToggle(){labOpen=!labOpen;$('lab').classList.toggle('open',labOpen);$('labbtn').classList.toggle('act',labOpen);if(labOpen){labDraw();labFoot()}}
+$('labbtn').onclick=labToggle;$('labx').onclick=()=>{if(labOpen)labToggle()};
+
+
+
+
+/* =============== ANIMATE =============== */
+let last=0,pt=0,fanA=0,gateA=0,shownW=S.water,slowN=0,lowQ=false;
+const ringCol=new THREE.Color(),SOILWET=new THREE.Color(0x24150b);
+function frame(t){
+ requestAnimationFrame(frame);if(document.hidden){last=0;return}
+ const rdt=last?(t-last)/1e3:.016,dt=last?Math.min(rdt,.05):.016;last=t;tm+=dt;
+ if(!lowQ){if(rdt>.034)slowN++;else if(slowN>0)slowN-=.5;if(slowN>45){lowQ=true;R.setPixelRatio(1);R.setSize(innerWidth,innerHeight,false);sun.castShadow=false}}
+ /* simulation */
+ if(S.irr){S.water=Math.max(0,S.water-dt*.5);S.moist=Math.min(95,S.moist+dt*2);if(S.water<=0){S.irr=false;paint();say(P(UL,'The tank is empty, irrigation stopped.','टंकी खाली हो गई, सिंचाई रुक गई।'),UL==='hi'?'hi-IN':'en-IN')}}
+ else{S.moist=Math.max(8,S.moist-dt*.05);S.water=Math.min(100,S.water+dt*.15)}
+ S.temp=30+Math.sin(tm*.05)*2+tempBoost;dayT+=(dayTo-dayT)*Math.min(1,dt*1.5);stormTick(dt);hemi.intensity=.3+.45*dayT+fl*2.2;sun.intensity=.25+.9*dayT+fl*1.6;R.toneMappingExposure=.85+.3*dayT;
+ if(S.auto){const hl=UL==='hi'?'hi-IN':'en-IN';if(!S.irr&&S.moist<30&&S.water>=10){S.irr=true;paint();if(!tourOn)say(P(UL,'The soil is dry. Auto irrigation started the pump.','मिट्टी सूखी है। ऑटो सिंचाई ने पंप चालू किया।'),hl)}else if(S.irr&&S.moist>=70){S.irr=false;paint();if(!tourOn)say(P(UL,'The soil is wet enough. Auto irrigation stopped the pump.','मिट्टी में काफी नमी है। ऑटो सिंचाई ने पंप बंद किया।'),hl)}}
+ if(S.buzz&&buzzUntil&&tm>buzzUntil){S.buzz=false;buzzUntil=0;paint()}
+ if(tm-pt>.5){pt=tm;paint()}
+ /* walker */
+ if(wk){wk.t+=dt/1.8;const k=Math.min(1,wk.t);walker.visible=true;walker.position.lerpVectors(wk.start,wk.end,k);walker.position.y=Math.abs(Math.sin(tm*9))*.05;
+  if(k>=1&&!wk.fired){wk.fired=true;if(S.sec&&S['ir'+wk.n])fireIR(wk.n)}if(wk.t>2.6){walker.visible=false;wk=null}}
+ /* camera */
+ if(autoRot&&Date.now()-lastTouch>1500)G.th+=dt*.3;
+ const kk=Math.min(1,dt*5);C.th+=(G.th-C.th)*kk;C.ph+=(G.ph-C.ph)*kk;C.r+=(G.r-C.r)*kk;C.t.lerp(G.t,kk);vo+=(voT-vo)*Math.min(1,dt*6);ho+=(hoT-ho)*Math.min(1,dt*6);
+ cam.position.set(C.t.x+C.r*Math.sin(C.ph)*Math.sin(C.th),C.t.y+C.r*Math.cos(C.ph),C.t.z+C.r*Math.sin(C.ph)*Math.cos(C.th));cam.lookAt(C.t);
+ cam.setViewOffset(innerWidth,innerHeight,Math.round(ho),Math.round(vo),innerWidth,innerHeight);
+ /* objects */
+ if(S.fan)fanA+=dt*16;fanRot.rotation.z=fanA;fanMat.emissive.setHex(S.fan?0x1a5fff:0);fanMat.emissiveIntensity=S.fan?.6:0;
+ gateA+=((S.gate?1.7:0)-gateA)*Math.min(1,dt*3);gL.rotation.y=gateA;gR.rotation.y=-gateA;
+ const lt=S.light?1:0;bulbMat.emissiveIntensity+=(lt*1.6-bulbMat.emissiveIntensity)*.15;lampL.intensity+=(lt*1.9-lampL.intensity)*.15;lampGlow.material.opacity+=(lt*.75-lampGlow.material.opacity)*.15;winMat.emissiveIntensity+=(lt*.9+.02-winMat.emissiveIntensity)*.15;glassMat.emissiveIntensity+=(lt*1.1+.5-glassMat.emissiveIntensity)*.15;
+ shownW+=(S.water-shownW)*.1;water.scale.y=Math.max(.02,shownW/100);
+ pumpMat.emissiveIntensity=S.irr?.5+Math.sin(tm*20)*.2:0;pumpG.position.y=S.irr?Math.sin(tm*40)*.004:0;pipeMat.emissiveIntensity=S.irr?.5+Math.sin(tm*5)*.2:0;
+ soilMat.color.setHex(0x5a3a22).lerp(SOILWET,S.moist/130);
+ spray.visible=S.irr;if(S.irr){for(let i=0;i<NP;i++){pAge[i]+=dt;if(pAge[i]>1.1)resetP(i);const a=pAge[i],e=SPR[Math.floor(i/60)];pPos[i*3]=e[0]+pVel[i].x*a;pPos[i*3+1]=1.0+pVel[i].y*a-3.6*a*a;pPos[i*3+2]=e[1]+pVel[i].z*a;if(pPos[i*3+1]<.22){pPos[i*3+1]=.22}}spray.geometry.attributes.position.needsUpdate=true}
+ /* sensor LEDs + beams */
+ const pul=.6+.4*Math.sin(tm*4);
+ irs.forEach(r=>{const on=S['ir'+r.n],armed=on&&S.sec,hot=S.buzz&&tm-trig[r.n]<6;r.led.material.color.setHex(hot?0xff3030:armed?0x48e0a4:on?0xffc857:0x555e6a);
+  r.beamMat.opacity=hot?.35:armed?.1+.05*pul:0;r.beamMat.color.setHex(hot?0xff3030:0xffc857);r.wireMat.color.setHex(hot?0xff3030:armed?0xffc857:0x4b6a88)});
+ d22.led.material.color.setHex(S.dht22?0x48e0a4:0x555e6a);d11.led.material.color.setHex(S.dht11?0x48e0a4:0x555e6a);wsLed.material.color.setHex(S.wsen?0x48e0a4:0x555e6a);ssLed.material.color.setHex(S.ssen?0x48e0a4:0x555e6a);
+ const al=S.buzz&&Math.sin(tm*18)>0;buzzMat.emissiveIntensity=S.buzz?(al?1.6:.3):0;buzzRing.material.opacity=S.buzz?(.9*(1-(tm*2%1))):0;buzzRing.scale.setScalar(S.buzz?1+(tm*2%1)*2.2:1);
+ ringCol.setHex(S.buzz?(al?0xff2a2a:0x771111):S.sec?0xffc857:0x1d6f95);ringMat.color.copy(ringCol);
+ placeLabels();buzzSound();R.render(scene,cam);
+}
+
+/* =============== NEXUS AI INTELLIGENCE CENTER =============== */
+const LS=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},LSET=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const HWD=['light','fan','irr','gate','sec'],HWN={light:'Light',fan:'Fan',irr:'Pump',gate:'Gate',sec:'Security'};
+const SK=['temp','hum','soil','water','ir1','ir2','ir3','ir4'],SKN={temp:'Temperature',hum:'Humidity',soil:'Soil moisture',water:'Water tank',ir1:'IR 1',ir2:'IR 2',ir3:'IR 3',ir4:'IR 4'};
+const SRCL={live:'LIVE · ESP32',sim:'SIMULATED · 3D MODEL',none:'NO DATA'};
+const MODES={home:'Home',away:'Away',garden:'Garden',alert:'Alert'};
+const HC=Object.assign({base:'',spath:'',cpath:'',meth:'GET',von:'',voff:'',poll:3,use:false,sim:false},LS('nexus_hw',{}));
+HC.keys=HC.keys||{};HC.relay=HC.relay||{};HC.rkey=HC.rkey||{};
+const HW={on:false,t:0,v:{},rs:{},busy:{},err:''};
+let MODE=LS('nexus_mode','off'),EV=LS('nexus_ev',[]),HIST=[],nicOpen=false,cause='user',chK='temp';
+const RC=LS('nexus_rules',{}),lastRule={},lastTry={},lastCmd={},alertSeen=new Map();
+/*PURE*/
+const isN=x=>typeof x==='number'&&isFinite(x);
+const lin=(x,a,b,c,d)=>x>=b&&x<=c?100:x<b?Math.max(0,100*(x-a)/(b-a)):Math.max(0,100*(d-x)/(d-c));
+const cmp=(a,o,b)=>o==='>'?a>b:o==='>='?a>=b:o==='<'?a<b:a<=b;
+function analyse(v,prevT){
+ const A=[],Q=[],add=(k,l,x,u,w,sc,why)=>Q.push({k,l,x,u,w,sc,why});
+ const chk=(id,l,x,lo,hi,u)=>{if(x==null)return null;if(!isN(x)||x<lo||x>hi){A.push({id:id+'_bad',sev:2,msg:l+' reading looks impossible ('+x+u+')',why:'the value is outside what this sensor can physically measure, so it is ignored; check wiring or the key mapping'});return null}return x};
+ const T=chk('t','Temperature',v.temp,-40,80,'°C'),H=chk('h','Humidity',v.hum,0,100,'%'),So=chk('s','Soil moisture',v.soil,0,100,'%'),W=chk('w','Water tank',v.water,0,100,'%');
+ if(T!=null){add('temp','Temperature',T,'°C',25,lin(T,10,20,28,42),'comfort band is 20-28 °C');
+  if(T>=35)A.push({id:'t_hi',sev:T>=40?2:1,msg:'High temperature: '+T+' °C',why:'above 35 °C is uncomfortable for people and stressful for plants; ventilation or shade helps'});
+  if(T<=12)A.push({id:'t_lo',sev:1,msg:'Low temperature: '+T+' °C',why:'below 12 °C can harm warm-season plants and feels cold indoors'});
+  if(isN(prevT)&&Math.abs(T-prevT)>=5)A.push({id:'t_jump',sev:1,msg:'Temperature changed fast: '+prevT+' to '+T+' °C',why:'a jump of 5 °C or more in under a minute is unusual; check for a heat source or a loose sensor wire'})}
+ if(H!=null){add('hum','Humidity',H,'%',20,lin(H,15,40,65,95),'comfort band is 40-65 %');
+  if(H>=85)A.push({id:'h_hi',sev:1,msg:'Very humid: '+H+' %',why:'above 85 % favours mould and plant fungus'});
+  if(H<=25)A.push({id:'h_lo',sev:1,msg:'Very dry air: '+H+' %',why:'below 25 % dries plants and skin'})}
+ if(So!=null){add('soil','Soil moisture',So,'%',25,lin(So,10,40,70,95),'healthy soil is 40-70 % wet');
+  if(So<30)A.push({id:'s_lo',sev:So<15?2:1,msg:'Soil is dry: '+So+' %',why:'below 30 % most crops need water'});
+  if(So>=90)A.push({id:'s_hi',sev:1,msg:'Soil is saturated: '+So+' %',why:'above 90 % roots can rot; stop watering'})}
+ if(W!=null){add('water','Water tank',W,'%',20,W>=50?100:Math.max(0,100*(W-10)/40),'a tank above 50 % is comfortable');
+  if(W<20)A.push({id:'w_lo',sev:W<10?2:1,msg:'Water tank low: '+W+' %',why:'below 20 % the pump may run dry'})}
+ const irs=[1,2,3,4].filter(n=>v['ir'+n]===true||v['ir'+n]===false);
+ if(irs.length){const hit=irs.filter(n=>v['ir'+n]===true);add('sec','Security (IR)',hit.length?'MOTION':'CLEAR','',10,hit.length?0:100,'any IR beam break counts as motion');
+  hit.forEach(n=>A.push({id:'ir'+n,sev:2,msg:'Motion at IR sensor '+n,why:'the IR beam was interrupted, which means something or someone passed it'}))}
+ const ws=Q.reduce((a,p)=>a+p.w,0);
+ return{score:ws?Math.round(Q.reduce((a,p)=>a+p.sc*p.w,0)/ws):null,ws,parts:Q,alerts:A,missing:SK.filter(k=>v[k]==null).map(k=>SKN[k])}}
+function cond(r,v,t){if(r.s==='once')return true;if(r.s==='ir')return[1,2,3,4].some(n=>v['ir'+n]===true);const x=v[r.s];if(!isN(x))return false;if(!cmp(x,r.o,t))return false;if(r.g){const y=v[r.g[0]];if(!isN(y)||!cmp(y,r.g[1],r.g[2]))return false}return true}
+/*ENDPURE*/
+const RULES={
+ home:[{id:'h1',l:'Fan ON when temperature is high',s:'temp',o:'>',t:30,u:'°C',d:'fan',v:true},{id:'h2',l:'Fan OFF when temperature is back to normal',s:'temp',o:'<=',t:27,u:'°C',d:'fan',v:false}],
+ away:[{id:'a1',l:'Arm security when Away mode starts',s:'once',d:'sec',v:true},{id:'a2',l:'Light ON when an IR sensor detects motion',s:'ir',d:'light',v:true}],
+ garden:[{id:'g1',l:'Pump ON when soil is dry (and tank has water)',s:'soil',o:'<',t:30,u:'%',d:'irr',v:true,g:['water','>=',15]},{id:'g2',l:'Pump OFF when soil is wet enough',s:'soil',o:'>=',t:70,u:'%',d:'irr',v:false},{id:'g3',l:'Pump OFF when tank is almost empty',s:'water',o:'<',t:10,u:'%',d:'irr',v:false}],
+ alert:[{id:'l1',l:'Light ON when an IR sensor detects motion',s:'ir',d:'light',v:true},{id:'l2',l:'Fan ON if it gets very hot',s:'temp',o:'>',t:40,u:'°C',d:'fan',v:true}]};
+const rcf=r=>RC[r.id]||(RC[r.id]={on:true,t:r.t}),rt=r=>{const c=rcf(r);return isN(+c.t)&&c.t!==''?+c.t:r.t};
+const dig=(o,p)=>String(p).split('.').reduce((a,k)=>a==null?a:a[k],o);
+const truthy=x=>x==null?null:(x===true||x===1||/^(1|true|on|high|detected)$/i.test(String(x)));
+const hhmmss=t=>new Date(t).toLocaleTimeString('en-GB');
+function logEv(y,m){EV.push({t:Date.now(),y,m});if(EV.length>120)EV.shift();LSET('nexus_ev',EV.slice(-60));if(nicOpen)renderTL()}
+function toast(m,good){const e=$('toast');e.textContent=m;e.className='show'+(good?'':' bad');clearTimeout(toast.t);toast.t=setTimeout(()=>e.className='',5500)}
+/* ---- data sources: real ESP32, or the 3D simulation only when the user enables it ---- */
+function simData(){const v={temp:S.dht22?+S.temp.toFixed(1):null,hum:S.dht11?hum():null,soil:S.ssen?Math.round(S.moist):null,water:S.wsen?Math.round(S.water):null};[1,2,3,4].forEach(n=>v['ir'+n]=(S.sec&&S['ir'+n])?!!(S.buzz&&tm-trig[n]<6):null);return v}
+function curData(){if(HC.use&&HW.on)return{src:'live',v:HW.v};if(HC.sim)return{src:'sim',v:simData()};return{src:'none',v:{}}}
+function rdJSON(rd){const f=x=>x==null?(rd.src==='live'?'NO_READING_FROM_ESP32':'SENSOR_OFF'):x,v=rd.v;return{data_source:{live:'ESP32_LIVE',sim:'SIMULATION',none:'NONE'}[rd.src],temperature_c:f(v.temp),humidity_percent:f(v.hum),water_tank_percent:f(v.water),soil_moisture_percent:f(v.soil),ir_motion:{ir1:f(v.ir1),ir2:f(v.ir2),ir3:f(v.ir3),ir4:f(v.ir4)}}}
+const prevT=()=>{const now=Date.now();for(let i=HIST.length-1;i>=0;i--){const h=HIST[i];if(now-h.t>=20000&&now-h.t<90000&&h.s==='live'&&isN(h.v.temp))return h.v.temp}return null};
+const prevLiveIR={ir1:false,ir2:false,ir3:false,ir4:false};
+function liveIRCheck(v){
+ [1,2,3,4].forEach(n=>{const k='ir'+n,now=v[k]===true;
+  if(now&&!prevLiveIR[k]&&HW.rs.sec!==false){logEv('sensor','REAL IR sensor '+n+' detected someone: buzzer started');try{fireIR(n)}catch(e){}}
+  prevLiveIR[k]=now})}
+async function hwPoll(){
+ if(!HC.use||!HC.base||!HC.spath){HW.on=false;HW.v={};return}
+ const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),4000);
+ try{const r=await fetch(HC.base.replace(/\/+$/,'')+HC.spath,{signal:ctl.signal,cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();
+  const v={};SK.forEach(k=>{const p=HC.keys[k];if(!p){v[k]=null;return}const x=dig(j,p);if(k.startsWith('ir'))v[k]=truthy(x);else{const n=x==null||x===''?NaN:Number(x);v[k]=Number.isFinite(n)?n:null}});
+  const rs={};HWD.forEach(d=>{if(HC.rkey[d])rs[d]=truthy(dig(j,HC.rkey[d]))});
+  if(!HW.on)logEv('sys','ESP32 is online');HW.v=v;HW.rs=rs;HW.on=true;HW.t=Date.now();HW.err='';liveIRCheck(v)}
+ catch(e){const m=e.name==='AbortError'?'no answer within 4 s':(e instanceof TypeError?'cannot reach it (wrong address, not on the same Wi-Fi, or the ESP32 does not allow browser/CORS requests)':e.message);if(HW.on)logEv('sys','ESP32 went offline: '+m);HW.on=false;HW.v={};HW.rs={};HW.err=m}
+ finally{clearTimeout(to)}}
+(async function hwLoop(){try{await hwPoll()}catch(e){}setTimeout(hwLoop,Math.max(1,+HC.poll||3)*1000)})();
+async function hwSend(d,v,why){
+ const nm=HC.relay[d],miss=!HC.base?'ESP32 address is not set':!HC.cpath?'command path is not set':!nm?HWN[d]+' relay name is not set':(HC.von===''||HC.voff==='')?'ON/OFF values are not set':'';
+ if(miss){const m=HWN[d]+' '+(v?'ON':'OFF')+' was NOT sent: '+miss;logEv('hw',m+' ('+why+')');return{ok:false,msg:m}}
+ if(HW.busy[d])return{ok:false,msg:'previous '+HWN[d]+' command is still pending'};HW.busy[d]=1;
+ const url=HC.base.replace(/\/+$/,'')+HC.cpath.replace('{device}',encodeURIComponent(nm)).replace('{state}',encodeURIComponent(v?HC.von:HC.voff));
+ logEv('hw','Sending '+HWN[d]+' '+(v?'ON':'OFF')+' to ESP32. Reason: '+why);
+ const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),5000);let res;
+ try{const r=await fetch(url,{method:HC.meth==='POST'?'POST':'GET',signal:ctl.signal,cache:'no-store'});if(!r.ok)throw new Error('ESP32 answered HTTP '+r.status);
+  if(HC.rkey[d]&&HC.spath){await new Promise(z=>setTimeout(z,700));await hwPoll();const st=HW.rs[d];
+   if(st===v)res={ok:true,lvl:2,msg:'ESP32 CONFIRMED: '+HWN[d]+' is '+(v?'ON':'OFF')+' (state read back from the board)'};
+   else throw new Error('ESP32 replied but reports '+HWN[d]+' as '+(st==null?'unknown':st?'ON':'OFF'))}
+  else res={ok:true,lvl:1,msg:'ESP32 acknowledged '+HWN[d]+' '+(v?'ON':'OFF')+' (HTTP '+r.status+'). Not verified: no state key is mapped for read-back'};
+  lastCmd[d]=v}
+ catch(e){res={ok:false,lvl:0,msg:'ESP32 did NOT confirm '+HWN[d]+' '+(v?'ON':'OFF')+': '+(e.name==='AbortError'?'timeout after 5 s':e instanceof TypeError?'cannot reach the ESP32 (network or CORS)':e.message)}}
+ finally{clearTimeout(to);delete HW.busy[d]}
+ logEv('hw',res.msg);toast(res.msg,res.ok);return res}
+/* ---- user / voice commands: log them, mirror to hardware only when it is mapped, undo the 3D state if the board does not confirm ---- */
+const snap=()=>({light:S.light,fan:S.fan,irr:S.irr,gate:S.gate,sec:S.sec});
+function afterAct(pv,r){if(!r||!r.ok||cause==='auto')return;
+ HWD.forEach(d=>{if(S[d]===pv[d])return;const nv=S[d];logEv('user',HWN[d]+' '+(nv?'ON':'OFF')+' requested by user/voice');
+  if(HC.use&&HC.relay[d]){toast('Waiting for ESP32 to confirm '+HWN[d]+'...',true);hwSend(d,nv,'user command').then(x=>{if(!x.ok&&S[d]===nv){S[d]=pv[d];paint();toast('3D model reverted: the ESP32 did not confirm '+HWN[d],false)}})}})}
+/* ---- automation ---- */
+const known=(d,src)=>src==='sim'?!!S[d]:(HW.rs[d]!=null?HW.rs[d]:lastCmd[d]);
+async function autoTick(){
+ if(!MODES[MODE])return;const rd=curData();if(rd.src==='none')return;
+ for(const r of RULES[MODE]){const c=rcf(r);if(!c.on||!cond(r,rd.v,rt(r)))continue;
+  if(known(r.d,rd.src)===r.v||Date.now()-(lastTry[r.d]||0)<20000)continue;lastTry[r.d]=Date.now();
+  const why='rule "'+r.l+'" in '+MODES[MODE]+' mode';
+  if(rd.src==='sim'){const pv=snap();cause='auto';const a=act(r.d,r.v,'en');cause='user';
+   const m=a&&a.ok&&S[r.d]===r.v?'SIMULATED only (3D model, no hardware)':'blocked: '+((a&&a.msg)||'not possible');lastRule[r.id]={t:Date.now(),m};logEv('auto','Triggered by '+why+': '+HWN[r.d]+' '+(r.v?'ON':'OFF')+' - '+m)}
+  else{logEv('auto','Triggered by '+why);const res=await hwSend(r.d,r.v,why);lastRule[r.id]={t:Date.now(),m:res.ok?(res.lvl===2?'ESP32 confirmed':'ESP32 acknowledged, not verified'):'ESP32 did not confirm'}}
+  renderRules()}}
+setInterval(()=>{autoTick().catch(()=>{})},3000);
+/* ---- rendering ---- */
+function stPill(){const rd=curData(),lg=(l,s)=>{const e=!HC.use?['','NOT LINKED']:HW.on?['ok','ONLINE']:['bad','OFFLINE'];const a=getKey()?['ok',PROV[AIS.p].n.toUpperCase()]:['','NOT SET'],d=rd.src==='live'?['ok','LIVE']:rd.src==='sim'?['sm','SIMULATED']:['','NO DATA'];
+ return'<span class="pl '+e[0]+'">ESP32'+(l?': '+e[1]:'')+'</span><span class="pl '+a[0]+'">AI'+(l?': '+a[1]:'')+'</span>'+(l?'<span class="pl '+d[0]+'">DATA: '+d[1]+'</span>':'')};
+ $('spill').innerHTML=lg(false);$('nchips').innerHTML=lg(true)}
+function renderLive(){
+ const rd=curData(),an=analyse(rd.v,prevT()),ids=an.alerts.map(a=>a.id),sm=rd.src==='sim';
+ const tl=(k,u,px)=>{const x=rd.v[k],al=ids.some(i=>i.startsWith(px));return'<div class="tl'+(x==null?' na':'')+(al?' al':'')+(sm&&x!=null?' sm':'')+'"><small>'+SKN[k].toUpperCase()+'</small><b>'+(x==null?'UNAVAILABLE':(isN(x)?(Math.round(x*10)/10)+u:'?'))+'</b><i>'+(x==null?'no reading':al?'ALERT':sm?'SIMULATED':'LIVE · OK')+'</i></div>'};
+ const ir=n=>{const x=rd.v['ir'+n];return'<div class="tl'+(x==null?' na':'')+(x===true?' al':'')+(sm&&x===false?' sm':'')+'"><small>IR SENSOR '+n+'</small><b>'+(x==null?'UNAVAILABLE':x?'MOTION':'CLEAR')+'</b><i>'+(x==null?'no reading':x?'ALERT':sm?'SIMULATED':'LIVE · OK')+'</i></div>'};
+ $('ntiles').innerHTML=tl('temp','°C','t_')+tl('hum','%','h_')+tl('soil','%','s_')+tl('water','%','w_')+ir(1)+ir(2)+ir(3)+ir(4);
+ $('nsrc').innerHTML='<b style="color:'+(rd.src==='live'?'var(--grn)':rd.src==='sim'?'var(--warm)':'var(--dim)')+'">'+SRCL[rd.src]+'</b>. '+(rd.src==='live'?'Readings come from the ESP32 (last update '+hhmmss(HW.t)+').':rd.src==='sim'?'These numbers come from the 3D model, not from hardware. Turn on a sensor in the 3D house to make it available.':(HC.use?'ESP32 is offline'+(HW.err?' ('+esc(HW.err)+')':'')+'. Nothing is shown because NEXUS never guesses readings.':'No hardware is linked. Open ESP32 SETTINGS to link the board, or enable simulation data there to try the features.'))+(an.alerts.length?'<br><span style="color:var(--red)">'+an.alerts.map(a=>esc(a.msg)).join(' · ')+'</span>':'');
+ const sc=an.score,ring=$('sring');ring.style.strokeDashoffset=sc==null?339.3:339.3*(1-sc/100);ring.style.stroke=sc==null?'#6f8aa3':sc>=75?'#48e0a4':sc>=50?'#ffc857':'#ff5a5a';$('snum').textContent=sc==null?'--':sc;
+ $('sparts').innerHTML=(sc==null?'<div class="na">Score unavailable: no sensor has a reading.</div>':'<div>Score = weighted average of the sensors that are available. Each line: reading, its own score, and how many points it adds.</div>')+an.parts.map(p=>'<div><b>'+p.l+'</b> '+p.x+p.u+' &rarr; '+Math.round(p.sc)+'/100 · weight '+Math.round(p.w/an.ws*100)+'%<br><small style="color:var(--dim)">adds '+(p.sc*p.w/an.ws).toFixed(1)+' pts · '+p.why+'</small><u><i style="width:'+Math.round(p.sc)+'%"></i></u></div>').join('')+(an.missing.length&&sc!=null?'<div class="na">Unavailable, not counted: '+an.missing.join(', ')+'</div>':'');
+ drawChart();stPill()}
+function renderTL(){$('tl').innerHTML=EV.length?EV.slice(-40).reverse().map(e=>'<div class="ev '+e.y+'"><time>'+hhmmss(e.t)+'</time><span>'+esc(e.m)+'</span></div>').join(''):'<p class="nt">Nothing has happened yet.</p>'}
+function renderRules(){
+ $('modes').innerHTML=['off'].concat(Object.keys(MODES)).map(m=>'<button data-m="'+m+'" class="'+(MODE===m?'act':'')+'">'+(m==='off'?'MODE OFF':MODES[m].toUpperCase()+' MODE')+'</button>').join('');
+ $('modes').querySelectorAll('button').forEach(b=>b.onclick=()=>{MODE=b.dataset.m;LSET('nexus_mode',MODE);for(const k in lastTry)delete lastTry[k];logEv('user','Automation mode set to '+(MODES[MODE]||'OFF'));renderRules();autoTick().catch(()=>{})});
+ const L=RULES[MODE]||[];$('rules').innerHTML=L.length?L.map(r=>{const c=rcf(r),lr=lastRule[r.id];return'<div class="rl"><input type="checkbox" data-e="'+r.id+'" '+(c.on?'checked':'')+' aria-label="Enable"><span>'+esc(r.l)+'<small>IF '+(r.s==='once'?'mode starts':r.s==='ir'?'any IR sensor sees motion':SKN[r.s].toLowerCase()+' '+r.o)+(r.t!==undefined?'':'')+' &rarr; '+HWN[r.d]+' '+(r.v?'ON':'OFF')+(r.g?' · needs '+r.g[0]+' '+r.g[1]+' '+r.g[2]:'')+'<br>'+(lr?'Last: '+hhmmss(lr.t)+' - '+esc(lr.m):'Not triggered yet')+'</small></span>'+(r.t!==undefined?'<input type="number" data-t="'+r.id+'" value="'+rt(r)+'" aria-label="Threshold"> '+r.u:'')+'</div>'}).join(''):'<p class="nt">Choose a mode. Home: cooling. Away: security. Garden: irrigation. Alert: motion and heat response.</p>';
+ $('rules').querySelectorAll('[data-e]').forEach(i=>i.onchange=()=>{(RC[i.dataset.e]||(RC[i.dataset.e]={})).on=i.checked;LSET('nexus_rules',RC)});
+ $('rules').querySelectorAll('[data-t]').forEach(i=>i.onchange=()=>{const r=Object.values(RULES).flat().find(x=>x.id===i.dataset.t);if(r&&i.value!==''){rcf(r).t=+i.value;LSET('nexus_rules',RC)}})}
+function drawChart(){const c=$('nch');if(!c||!c.clientWidth)return;const W=c.clientWidth,H=140,dp=window.devicePixelRatio||1;c.width=W*dp;c.height=H*dp;const g=c.getContext('2d');g.scale(dp,dp);
+ const hi=chK==='temp'?50:100,y=x=>H-14-Math.min(hi,Math.max(0,x))/hi*(H-26),n=HIST.length;g.strokeStyle='rgba(63,208,255,.15)';g.fillStyle='#8fb2cc';g.font='9px sans-serif';
+ [0,.5,1].forEach(f=>{const yy=y(hi*f);g.beginPath();g.moveTo(0,yy);g.lineTo(W,yy);g.stroke();g.fillText(Math.round(hi*f)+(chK==='temp'?'°':'%'),3,yy-2)});
+ let any=false;for(let i=1;i<n;i++){const a=HIST[i-1],b=HIST[i];if(!isN(a.v[chK])||!isN(b.v[chK]))continue;any=true;g.beginPath();g.setLineDash(b.s==='sim'?[5,4]:[]);g.strokeStyle=b.s==='sim'?'#ffc857':'#3fd0ff';g.lineWidth=2;g.moveTo((i-1)/149*W,y(a.v[chK]));g.lineTo(i/149*W,y(b.v[chK]));g.stroke()}
+ g.setLineDash([]);if(!any){g.fillStyle='#8fb2cc';g.font='12px sans-serif';g.fillText('No '+SKN[chK].toLowerCase()+' data yet',W/2-60,H/2)}}
+$('chsel').innerHTML=['temp','hum','soil','water'].map(k=>'<button data-k="'+k+'" class="'+(k===chK?'act':'')+'">'+SKN[k].toUpperCase()+'</button>').join('');
+$('chsel').querySelectorAll('button').forEach(b=>b.onclick=()=>{chK=b.dataset.k;$('chsel').querySelectorAll('button').forEach(x=>x.classList.toggle('act',x===b));drawChart()});
+/* ---- AI situation analysis ---- */
+function localReport(rd,an){if(rd.src==='none')return'No sensor data is available, so there is nothing to analyse. Link the ESP32 (ESP32 SETTINGS) or enable simulation data.';
+ return(an.alerts.length?an.alerts.map(a=>'- '+a.msg+'. Because '+a.why+'.').join('\n'):'All available readings are inside their normal range.')+(an.missing.length?'\nUnavailable (not guessed): '+an.missing.join(', ')+'.':'')+'\nNo action was taken. Recommendations are advice only.'}
+async function nicAsk(q){
+ const box=$('nans'),rd=curData(),an=analyse(rd.v,prevT()),loc=localReport(rd,an),tag=SRCL[rd.src];
+ box.textContent='NEXUS is analysing...';
+ if(rd.src==='none'||!getKey()){box.innerHTML=esc(loc)+'<em>'+tag+' · LOCAL RULES'+(getKey()?'':' (no AI key: open AI SETTINGS to enable AI answers)')+'</em>';return}
+ const ev=EV.slice(-8).map(e=>hhmmss(e.t)+' ['+e.y+'] '+e.m);
+ const sys='You are NEXUS, the environment analyst of a school smart-home and smart-farm project. Use ONLY the data JSON in the user message. A null or SENSOR_OFF value is UNAVAILABLE: say so and never guess it. data_source says whether numbers are ESP32_LIVE hardware, SIMULATION (3D demo model) or NONE; always say which. Explain in simple words. Every recommendation must give its reason, starting with "Because". You can only advise: never say you did, are doing or will do an action. Mention a past action only if recent_events shows it, and say whether the ESP32 confirmed it. At most 110 words, plain text, no markdown. Reply in the language of the question.';
+ const data={data_source:rdJSON(rd).data_source,readings:rdJSON(rd),score:an.score,alerts:an.alerts.map(a=>a.msg+' (because '+a.why+')'),unavailable:an.missing,mode:MODES[MODE]||'off',recent_events:ev};
+ const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),20000);
+ try{const t=await aiRun({sys,msgs:[{role:'user',text:'Question: '+(q||'Explain the current conditions in simple words and tell me what to do.')+'\nDATA: '+JSON.stringify(data)}],max:500,signal:ctl.signal});
+  box.innerHTML=esc(t.replace(/[*#`]/g,''))+'<em>'+tag+' · AI: '+esc(PROV[AIS.p].n)+' / '+esc(aiModel())+'</em>';logEv('ai','AI analysis answered ('+tag+')')}
+ catch(e){box.innerHTML=esc(loc)+'<em>AI FAILED: '+esc((e&&e.msg)||'unknown error')+' Showing local rules instead.</em>';logEv('ai','AI analysis failed: '+((e&&e.msg)||'error'))}
+ finally{clearTimeout(to)}}
+$('nask').onclick=()=>nicAsk($('nq').value.trim());$('nq').onkeydown=e=>{if(e.key==='Enter')nicAsk($('nq').value.trim())};
+document.querySelectorAll('.qs [data-q]').forEach(b=>b.onclick=()=>{$('nq').value=b.dataset.q;nicAsk(b.dataset.q)});
+/* ---- hardware link form ---- */
+function hwForm(){const f=(a,id,l,ph,val)=>'<label>'+l+'<input data-'+a+'="'+id+'" placeholder="'+ph+'" value="'+esc(val||'')+'" autocomplete="off" spellcheck="false"></label>';
+ $('hwf').innerHTML=f('h','base','ESP32 ADDRESS','http://(your ESP32 address)',HC.base)+f('h','spath','STATUS PATH (returns JSON)','path from your firmware',HC.spath)+f('h','cpath','COMMAND PATH','use {device} and {state}',HC.cpath)
+ +'<label>COMMAND METHOD<select data-h="meth"><option>GET</option><option>POST</option></select></label>'+f('h','von','VALUE MEANING ON','what your firmware expects',HC.von)+f('h','voff','VALUE MEANING OFF','what your firmware expects',HC.voff)+f('h','poll','READ EVERY (seconds)','3',HC.poll)
+ +'<label>OPTIONS<select data-h="use"><option value="0">ESP32 link OFF</option><option value="1">ESP32 link ON</option></select></label><label>3D SIMULATION AS DATA SOURCE<select data-h="sim"><option value="0">No (real data only)</option><option value="1">Yes (labelled SIMULATED)</option></select></label>'
+ +'<h4>SENSOR NAMES IN YOUR STATUS JSON (dots for nested, e.g. a.b)</h4>'+SK.map(k=>f('k',k,SKN[k].toUpperCase()+(k.startsWith('ir')?' (1/0 or true/false)':k==='temp'?' (°C)':' (0-100 %)'),'key name',HC.keys[k])).join('')
+ +'<h4>RELAYS: NAME USED IN COMMAND, AND STATE KEY IN STATUS JSON (for read-back confirmation)</h4>'+HWD.map(d=>f('r',d,HWN[d].toUpperCase()+' name','relay name',HC.relay[d])+f('s',d,HWN[d].toUpperCase()+' state key','optional, enables CONFIRMED',HC.rkey[d])).join('');
+ $('hwf').querySelector('[data-h=meth]').value=HC.meth;$('hwf').querySelector('[data-h=use]').value=HC.use?'1':'0';$('hwf').querySelector('[data-h=sim]').value=HC.sim?'1':'0'}
+const hwPersist=()=>LSET('nexus_hw',HC);
+function hwRead(){$('hwf').querySelectorAll('[data-h]').forEach(i=>{const k=i.dataset.h,v=i.value.trim();HC[k]=(k==='use'||k==='sim')?v==='1':k==='poll'?(+v>0?+v:3):k==='meth'?i.value:v});
+ ['k','r','s'].forEach(a=>$('hwf').querySelectorAll('[data-'+a+']').forEach(i=>{const t=a==='k'?HC.keys:a==='r'?HC.relay:HC.rkey,id=i.dataset[a];if(i.value.trim())t[id]=i.value.trim();else delete t[id]}))}
+const hwShow=m=>{const r=$('hwres');r.style.display='block';r.textContent=m};
+async function hwTest(){if(!HC.use){hwShow('Set "ESP32 link" to ON first.');return false}if(!HC.base||!HC.spath){hwShow('Enter the ESP32 address and the status path first.');return false}hwShow('Reading from the ESP32...');await hwPoll();
+ hwShow(HW.on?'ESP32 answered. Mapped readings: '+JSON.stringify(HW.v)+(Object.keys(HW.rs).length?'\nRelay states: '+JSON.stringify(HW.rs):''):'Failed: '+HW.err);renderLive();return HW.on}
+$('hwsave').onclick=async()=>{hwRead();hwPersist();await hwPoll();logEv('sys','ESP32 settings saved'+(HC.use?' (link ON)':' (link OFF)'));stPill();renderLive();hwShow('Saved in this browser.')};
+$('hwtest').onclick=async()=>{hwRead();await hwTest()};
+$('hwtsave').onclick=async()=>{const bak=JSON.parse(JSON.stringify(HC));hwRead();if(await hwTest()){hwPersist();logEv('sys','ESP32 settings tested and saved');hwShow($('hwres').textContent+'\n\nSAVED.')}else{const msg=$('hwres').textContent;Object.keys(HC).forEach(k=>delete HC[k]);Object.assign(HC,bak);hwShow(msg+'\n\nNOT saved because the test failed.');stPill()}};
+function hwPreset(){const ip=prompt('ESP32 IP address (AP mode: 192.168.4.1)', (HC.base||'http://192.168.4.1').replace(/^https?:\/\//,''));if(!ip)return;
+ HC.base='http://'+ip.trim().replace(/^https?:\/\//,'').replace(/\/+$/,'');HC.spath='/status';HC.cpath='/cmd/{device}/{state}';HC.meth='GET';HC.von='on';HC.voff='off';HC.poll=1;HC.use=true;
+ HC.keys={temp:'temp',hum:'hum',soil:'soil',water:'water',ir1:'ir1',ir2:'ir2',ir3:'ir3',ir4:'ir4'};
+ HC.relay={light:'light',fan:'fan',irr:'irr',gate:'gate',sec:'sec'};
+ HC.rkey={light:'light',fan:'fan',irr:'pump',gate:'gate',sec:'sec'};
+ hwForm();hwShow('Filled for NEXUS firmware. Now press TEST & SAVE.')}
+function espOpen(){hwForm();$('hwres').style.display='none';$('hmodal').classList.add('open')}
+const espClose=()=>$('hmodal').classList.remove('open');
+$('hwpreset').onclick=hwPreset;$('espm').onclick=()=>{closeFm();espOpen()};$('espb2').onclick=espOpen;$('hclose').onclick=espClose;$('hmodal').onclick=e=>{if(e.target===$('hmodal'))espClose()};
+/* ---- demo mode (always simulated, never sends anything) ---- */
+const N4={ir1:false,ir2:false,ir3:false,ir4:false};
+const SCN=[{n:'HOT AFTERNOON',v:{temp:37,hum:48,soil:55,water:70,...N4},d:'Fan',after:{temp:31},q:'The temperature is high. What should I do?'},
+ {n:'DRY GARDEN',v:{temp:29,hum:50,soil:22,water:64,...N4},d:'Pump',after:{soil:48},q:'Should I water the garden?'},
+ {n:'NIGHT INTRUDER',v:{temp:24,hum:55,soil:50,water:70,...N4,ir2:true},d:'Light',after:{ir2:false},q:'Is anything wrong at home?'}];
+const WHERE=['LIVE tab','SCORE tab','ASK AI tab','AUTOMATION tab','TIMELINE tab'];
+const FL=['SENSOR DETECTION','DATA ANALYSIS','AI RECOMMENDATION','ACTION','RESULT'],TECH=['ESP32 reads sensors on its GPIO/ADC pins and sends the values over Wi-Fi HTTP.','A browser-side rule engine checks ranges and computes the weighted score.','A REST call to the chosen AI provider; the AI only advises and cannot switch anything.','In live mode this is an HTTP command to a relay; it counts only after the ESP32 confirms.','Sensors are read again and the event timeline records what really happened.'];
+let dsel=0,drunId=0;
+function demoInit(){$('dsc').innerHTML=SCN.map((s,i)=>'<button data-i="'+i+'" class="'+(i===dsel?'act':'')+'">'+s.n+'</button>').join('');$('dsc').querySelectorAll('button').forEach(b=>b.onclick=()=>{dsel=+b.dataset.i;drunId++;demoInit()});
+ $('dflow').innerHTML=FL.map((f,i)=>'<div class="fs" id="fs'+i+'">'+(i+1)+'. '+f+'</div>').join('');$('dstep').textContent='Scenario: '+SCN[dsel].n+'. Press RUN SCENARIO.'}
+async function demoRun(){const id=++drunId,s=SCN[dsel],sl=ms=>new Promise(r=>setTimeout(r,ms)),show=(i,t)=>{FL.forEach((_,j)=>$('fs'+j).className='fs'+(j<i?' done':j===i?' on':''));$('dstep').innerHTML=esc(t)+'<em>Technology: '+TECH[i]+'\nIn real use this appears in the AI MODE '+WHERE[i]+'.</em>'};
+ const an=analyse(s.v,null),rd={src:'sim',v:s.v},fmt=v=>SK.filter(k=>v[k]!=null).map(k=>SKN[k]+': '+(k.startsWith('ir')?(v[k]?'MOTION':'clear'):v[k]+(k==='temp'?' °C':' %'))).join('\n');
+ show(0,'SIMULATED sensor values:\n'+fmt(s.v));await sl(2200);if(id!==drunId)return;
+ show(1,'Environment score: '+an.score+'/100\n'+(an.alerts.length?an.alerts.map(a=>'ALERT: '+a.msg+' - because '+a.why).join('\n'):'No alerts.'));await sl(2400);if(id!==drunId)return;
+ show(2,'Asking for a recommendation...');let rec=localReport(rd,an),by='local rules';
+ if(getKey()){try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),20000);rec=await aiRun({sys:'You are NEXUS, advisor of a school smart-home project. The data is a SIMULATED demo scenario: say it is simulated. Use only the data. Give 2 short recommendations, each with a reason starting with "Because". Advice only, never claim an action was done. Plain text, max 70 words.',msgs:[{role:'user',text:s.q+'\nSIMULATED DATA: '+JSON.stringify({readings:rdJSON(rd),score:an.score,alerts:an.alerts.map(a=>a.msg)})}],max:400,signal:ctl.signal});clearTimeout(to);by=PROV[AIS.p].n}catch(e){rec+='\n(AI unavailable: '+((e&&e.msg)||'error')+')'}}
+ if(id!==drunId)return;show(2,rec.replace(/[*#`]/g,'')+'\n[by '+by+']');await sl(2600);if(id!==drunId)return;
+ show(3,'SIMULATED action: '+s.d+' switched ON.\nNo command was sent. In the real system NEXUS would send it to the ESP32 and wait for confirmation.');await sl(2200);if(id!==drunId)return;
+ const af=analyse(Object.assign({},s.v,s.after),null);show(4,'SIMULATED result: score '+an.score+' -> '+af.score+'/100.\nIn real use the new sensor readings decide this, not a script.');FL.forEach((_,j)=>$('fs'+j).className='fs done')}
+$('drun').onclick=demoRun;$('demob').onclick=()=>{demoInit();$('demo').classList.add('open')};$('demox').onclick=()=>{drunId++;$('demo').classList.remove('open')};
+/* ---- open / close + sampler ---- */
+function nTabSet(t){document.querySelectorAll('#nic .nsec').forEach(e=>e.style.display=e.dataset.s===t?'block':'none');document.querySelectorAll('#ntabs button').forEach(b=>b.classList.toggle('act',b.dataset.s===t));if(t==='hist')drawChart()}
+document.querySelectorAll('#ntabs button').forEach(b=>b.onclick=()=>nTabSet(b.dataset.s));
+function nicOpenF(){tourStop();nicOpen=true;$('nic').classList.add('open');nTabSet('live');renderRules();renderTL();renderLive()}
+$('nicb').onclick=nicOpenF;$('nicm').onclick=()=>{closeFm();nicOpenF()};$('nicx').onclick=()=>{nicOpen=false;$('nic').classList.remove('open')};
+setInterval(()=>{const rd=curData();HIST.push({t:Date.now(),s:rd.src,v:rd.v});if(HIST.length>150)HIST.shift();
+ const an=analyse(rd.v,prevT()),now=new Map(an.alerts.map(a=>[a.id,a]));
+ if(rd.src!=='none'){now.forEach((a,id)=>{if(!alertSeen.has(id)){logEv('sensor','ALERT ('+(rd.src==='live'?'real sensor':'simulated')+'): '+a.msg+'. Because '+a.why)}});alertSeen.forEach((a,id)=>{if(!now.has(id))logEv('sensor','Cleared: '+a.msg)})}
+ alertSeen.clear();if(rd.src!=='none')now.forEach((a,id)=>alertSeen.set(id,a));
+ if(nicOpen&&!document.hidden)renderLive();else stPill()},2000);
+stPill();
+
+/* =============== START =============== */
+const GREET="Hi, here's Nexus, and welcome to Saint Joseph's School. This is our project: home automation and security system, and smart agriculture.";
+$('msg').textContent="Hi, here's Nexus. Welcome to Saint Joseph's School! This is our project: Home Automation & Security System, Smart Agriculture.";
+$('go').onclick=()=>{$('splash').remove();AC();try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(GREET);u.lang='en-IN';speechSynthesis.speak(u)}catch(e){}};
+resize();renderDesc();keyMark();updLabels();paint();setView('iso');requestAnimationFrame(frame);
+window.__nexus={S,act,paint,handle,openCard,intruder};
+}
+</script>
+</body>
+</html>
